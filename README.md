@@ -7,6 +7,5 @@
 - [`docs/specs/MANIFEST_V1.md`](docs/specs/MANIFEST_V1.md) — 배포 명세 v1 초안 (`server-manifest`·`client-manifest`·`distribution`)
 - [`schemas/v1/`](schemas/v1/) — 배포 명세 JSON 스키마 (Draft 2020-12), [`examples/v1/`](examples/v1/) — 예시와 반드시 거부돼야 하는 예
 - `scripts/check_manifests.py` — 예시 검사: `python -I scripts/check_manifests.py` (`jsonschema` 4.18+)
-- [`workspace/`](workspace/) — 네 저장소를 함께 개발하는 작업 공간의 `CLAUDE.md`와 Cargo 설정 원본
 
 Designed and developed by Doteuu. Not an official Minecraft product. Not affiliated with Mojang or Microsoft.

@@ -12,3 +12,11 @@ secrets.bin
 *.local.json
 *.dsebak
 _testdata/
+
+# Internal development docs and agent instructions.
+# Kept in the private Doteuu_DevDocs repository, never published here.
+/CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
+/.claude/
+/workspace/

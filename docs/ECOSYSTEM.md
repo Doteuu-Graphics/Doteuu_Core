@@ -89,13 +89,12 @@
 ## 9. 작업 공간
 
 ```
-E:\A01_Dev\doteuu\
-├─ CLAUDE.md              ← 작업 공간 규칙 (원본: Doteuu_Core/workspace/CLAUDE.md)
-├─ .cargo\config.toml     ← 이 폴더에서 빌드할 때만 Core를 로컬 경로로 연결 (원본: Doteuu_Core/workspace/cargo-config.toml)
-├─ Doteuu_Core\
-├─ DoteuuServerEngine\
-├─ Doteuu_Launcher\
-└─ Doteuu_Publisher\
+doteuu/                  ← 작업 공간 폴더 (저장소 아님)
+├─ .cargo/config.toml     ← 이 폴더에서 빌드할 때만 Core를 로컬 경로로 연결
+├─ Doteuu_Core/
+├─ DoteuuServerEngine/
+├─ Doteuu_Launcher/
+└─ Doteuu_Publisher/
 ```
 
 - 각 폴더는 독립된 git 저장소다. 커밋·브랜치·푸시는 저장소별로 한다.
@@ -108,7 +107,7 @@ E:\A01_Dev\doteuu\
 | E-001 | 2026-11-28 | 브랜드는 Doteuu(개발 주체) + dot.(제품군). 제품은 Server Engine / Publisher / Launcher |
 | E-002 | 2026-11-28 | 제품끼리는 파일 계약과 인증된 HTTP API로만 연결, 각 제품 단독 동작 보장 |
 | E-003 | 2026-11-28 | 공유 코드·명세는 `Doteuu_Core` 저장소에 두고 git 태그로 의존, 작업 공간에서는 `[patch]`로 로컬 연결 |
-| E-004 | 2026-11-28 | 네 저장소를 `E:\A01_Dev\doteuu` 아래에 두고 함께 개발(모노레포·서브모듈은 쓰지 않음) |
+| E-004 | 2026-11-28 | 네 저장소를 한 작업 공간 폴더 아래에 두고 함께 개발(모노레포·서브모듈은 쓰지 않음) |
 | E-005 | 2026-11-28 | 명세의 파일 해시는 `sha256`·`sha512` 중 하나 이상(읽는 쪽은 둘 다 지원, 있는 것은 모두 검증). `sha1`은 참고용. Modrinth가 sha1·sha512만 주므로 공개 모드는 내려받지 않고 명세를 만들 수 있게 한다 (MANIFEST_V1 §2.6) |
 | E-006 | 2026-11-28 | 서버 프로그램·모드 로더·Java·게임 본체는 명세로 나르지 않는다. 명세는 `minecraft.version`·`loader`로 원하는 것만 적고 읽는 쪽이 공식 출처에서 받는다. 월드·권한·`server.properties`·`eula.txt`는 예약 경로 (MANIFEST_V1 §1, §5.3) |
 | E-007 | 2026-11-28 | `dot-project.json`은 Publisher 내부 형식으로 두고 v1 공개 계약에서 뺀다. 공개 계약은 `server-manifest`·`client-manifest`·`distribution` 세 개 (MANIFEST_V1 §9) |
