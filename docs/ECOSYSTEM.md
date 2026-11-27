@@ -18,7 +18,7 @@
 
 | 제품 | 사용자 | 책임 | 저장소 |
 | --- | --- | --- | --- |
-| Dot Server Engine | 서버 관리자 | 서버 설치·구동·운영·백업 | `DoteuuServerEngine` (지금은 개인 계정, 나중에 오가니제이션으로 이전) |
+| Dot Server Engine | 서버 관리자 | 서버 설치·구동·운영·백업 | `Doteuu-Graphics/Doteuu_ServerEngine` |
 | Dot Publisher | 서버 관리자 | 서버·클라이언트 구성을 한 번 정의하고 양쪽 배포 명세를 만든다 | `Doteuu-Graphics/Doteuu_Publisher` |
 | Dot Launcher | 플레이어 | 클라이언트 설치·동기화·실행 | `Doteuu-Graphics/Doteuu_Launcher` |
 | Dot Core | 개발자 | 공유 계약(명세·스키마)과 공통 크레이트 | `Doteuu-Graphics/Doteuu_Core` |
