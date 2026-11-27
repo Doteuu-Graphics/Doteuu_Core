@@ -1,0 +1,109 @@
+# Dot 생태계 — 원칙과 연동 계약
+
+> 문서 종류: 생태계 기준 문서 · 최종 수정: 2026-11-28 · 이 문서가 세 제품 사이의 **단일 기준**이다.
+> 출처: 사용자와 ChatGPT의 기획 대화(2026-11-28)와 도트 서버 엔진의 실제 구현을 합쳐 정리했다. 대화 속 외부 사실(Mojang 허용 목록 사례, 라이선스 해석 등)은 아직 검증하지 않았다.
+
+## 1. 브랜드
+
+| 구분 | 이름 |
+| --- | --- |
+| 개발 주체 (마스터 브랜드) | **Doteuu** (발음: 도트), GitHub 오가니제이션 `Doteuu-Graphics` |
+| 제품군 브랜드 | **dot.** — Dot Server Engine / Dot Publisher / Dot Launcher |
+| 한국어 제품명 | 도트 서버 엔진 / 도트 퍼블리셔 / 도트 런처 |
+| 슬로건 (후보) | Everything starts with a dot. |
+
+사용자에게 보이는 곳은 "Dot …", 기술적으로 고유해야 하는 곳(크레이트·앱 ID·저장소)은 "Doteuu"를 쓴다.
+
+## 2. 제품과 책임
+
+| 제품 | 사용자 | 책임 | 저장소 |
+| --- | --- | --- | --- |
+| Dot Server Engine | 서버 관리자 | 서버 설치·구동·운영·백업 | `DoteuuServerEngine` (지금은 개인 계정, 나중에 오가니제이션으로 이전) |
+| Dot Publisher | 서버 관리자 | 서버·클라이언트 구성을 한 번 정의하고 양쪽 배포 명세를 만든다 | `Doteuu-Graphics/Doteuu_Publisher` |
+| Dot Launcher | 플레이어 | 클라이언트 설치·동기화·실행 | `Doteuu-Graphics/Doteuu_Launcher` |
+| Dot Core | 개발자 | 공유 계약(명세·스키마)과 공통 크레이트 | `Doteuu-Graphics/Doteuu_Core` |
+
+비유: Publisher = 빌드·배포 도구, Server Engine = 서버 런타임, Launcher = 클라이언트 런타임·패키지 관리자, 매니페스트 = 패키지 명세·잠금 파일.
+
+## 3. 절대 원칙 — 따로 써도, 함께 쓰면 더
+
+1. **각 제품은 단독으로 완전하다.** 다른 제품이 설치돼 있지 않아도 핵심 기능이 동작해야 한다. 다른 제품의 존재를 가정하는 코드 경로는 "있으면 쓴다(optional)"로만 둔다.
+2. **제품끼리는 공개 계약으로만 연결한다.** 연결 수단은 두 가지뿐이다.
+   - **파일 계약**: 버전이 붙은 JSON 명세(§5). 사람이 손으로 써도 되고 다른 도구가 만들어도 된다.
+   - **API 계약**: 각 제품이 이미 가진 HTTP API(도트 서버 엔진의 `/api/v1`)를 인증된 연동 토큰으로 호출한다. 엔진의 권한 검사(Principal)를 우회하는 별도 통로를 만들지 않는다.
+3. **공유 코드는 Core에만 둔다.** 한 제품 저장소의 코드를 다른 제품이 직접 가져다 쓰지 않는다. 공통으로 필요해지면 Core로 옮기고 버전 태그로 받는다.
+4. **명세는 공개 표준처럼 다룬다.** `schemaVersion`을 올리는 변경은 Core에서 먼저 결정·기록하고, 읽는 쪽은 모르는 필드를 무시하며, 이전 버전 읽기를 유지한다.
+5. **특정 호스팅에 묶지 않는다.** 저장소(로컬, Google Drive, S3/R2, SFTP, WebDAV, GitHub Releases)는 추상화한다.
+6. **각 제품의 기존 원칙을 지킨다.** 서버 엔진의 성능·보안 원칙(유휴 폴링 금지, 공식 출처만 자동 다운로드, EULA 자동 동의 금지, 비밀값 보호)은 연동 기능에도 그대로 적용된다.
+
+## 4. 연동 단계 (Publisher ↔ Server Engine)
+
+| 단계 | 방식 | 필요한 것 |
+| --- | --- | --- |
+| 1. 가져오기 | 엔진이 `server-manifest.json`(파일 또는 URL)을 읽어 서버에 적용 | 파일 계약만 |
+| 2. 같은 PC 연동 | Publisher가 엔진의 로컬 API로 인스턴스 목록을 보고 배포 대상 선택 | 엔진의 연동 토큰(권한 제한) |
+| 3. 원격 배포 | Publisher가 배포를 요청하면 **엔진이** 백업 → 정지 → 교체 → 시작 → 정상 확인 | 엔진 M4(원격 인증)·M5(토큰 권한) |
+
+배포 실패 시 클라이언트 새 버전 활성화를 보류하고 서버는 엔진의 백업으로 되돌린다.
+
+## 5. 파일 계약 (초안, Core에서 확정)
+
+| 파일 | 만드는 쪽 | 읽는 쪽 | 내용 |
+| --- | --- | --- | --- |
+| `dot-project.json` | Publisher | Publisher | 프로젝트 원본: 마인크래프트 버전, 로더, 모드(출처·버전·서버/클라이언트 대상) |
+| `server-manifest.json` | Publisher (또는 사람) | Server Engine | 서버에 깔 파일: 경로·크기·SHA-256·다운로드 주소·동기화 정책 |
+| `client-manifest.json` | Publisher (또는 사람) | Launcher | 클라이언트에 깔 파일과 동기화 정책 |
+| `distribution.json` | Publisher | Launcher | 런처에 보일 서버 목록과 배포 채널·버전 |
+
+- 공개 모드는 원본 주소(예: Modrinth CDN)와 해시만 기록하고, 직접 만든 파일만 관리자 저장소에 올린다.
+- 동기화 정책 예: 강제 동기화(`mods/*.jar`), 처음만(`options.txt`), 선택 설치(`shaderpacks/*`), 사용자 관리(`screenshots/*`).
+- 모드 설치 대상 판단 순서: 관리자의 명시 설정 → Modrinth 버전별 `environment` → JAR 메타데이터 → Publisher 규칙 → 관리자에게 묻기.
+- 명세 서명(관리자 키, 런처가 검증)은 2단계 이후.
+
+## 6. 에디션별 현실
+
+- **Bedrock**: 도트 서버 엔진이 지금 지원하는 에디션이다. BDS는 서버의 리소스·행동 팩을 **접속한 클라이언트에 자동으로 내려보내므로**, Bedrock은 Publisher → Server Engine 연동만으로 배포가 끝난다(런처 불필요). 공식 데스크톱 Bedrock은 Windows 전용이라 런처가 직접 실행·관리하기 어렵다.
+- **Java**: 모드·모드팩 배포의 주 무대다. Launcher는 Java부터 시작한다. Publisher의 서버용 모드 → 엔진 연동은 엔진의 Java 지원(엔진 M6) 이후 가능하다.
+- **Launcher 인증**: Microsoft 계정 로그인(OAuth + PKCE, Client Secret 없음) → Xbox Live → XSTS → Minecraft Services. Minecraft API는 **Mojang의 앱 ID 승인(허용 목록)**이 필요하다(대화 정보, 직접 확인 필요). 공식 빌드의 Client ID는 저장소에 넣지 않고 빌드 시 주입(`.env` → `build.rs`)해 포크가 무심코 재사용하지 않게 한다.
+
+## 7. 공통 부품 후보 (Core로 옮길 것)
+
+| 후보 크레이트 | 지금 있는 곳 | 쓰는 제품 |
+| --- | --- | --- |
+| `dot-manifest` (명세 타입·검증·스키마) | 없음 | 전부 |
+| `dot-storage` (Google Drive 등 저장소 추상화) | 서버 엔진 `cloud/google.rs` (`drive.file`, 재개 가능 업로드) | 엔진, Publisher |
+| `dot-crypto` (SHA-256, `DSEENC1` 암호화, 명세 서명) | 서버 엔진 `crypto.rs`, `backup.rs` | 엔진, Publisher, Launcher |
+| `dot-minecraft` (공식 버전 조회·다운로드) | 서버 엔진 `provision/bedrock.rs` | 엔진, Launcher |
+| `dot-transfer` (병렬 다운로드·이어받기·캐시) | 없음 | Launcher, Publisher |
+
+옮기는 시점은 두 번째 제품이 실제로 그 기능을 쓸 때다(미리 옮기지 않는다).
+
+## 8. 라이선스·출처 표기 (공개 전 결정)
+
+- 저장소는 모두 비공개로 시작했다. 공개 전에 라이선스를 정한다. 대화의 추천: 앱 3종은 GPL-3.0 + 7(b) 원작자 표기 조항, Core·명세는 MIT/Apache-2.0 이중. 확정 전 전문가 검토 권장.
+- Helios Launcher·Nebula(Daniel D. Scalzi)는 코드를 쓰지 않고 설계에서 영감만 받으므로 "Inspired by"로 표기한다.
+- 소스 공개와 브랜드 사용은 분리한다(`TRADEMARK.md`). "Not an official Minecraft product. Not affiliated with Mojang or Microsoft."
+
+## 9. 작업 공간
+
+```
+E:\A01_Dev\doteuu\
+├─ CLAUDE.md              ← 작업 공간 규칙 (원본: Doteuu_Core/workspace/CLAUDE.md)
+├─ .cargo\config.toml     ← 이 폴더에서 빌드할 때만 Core를 로컬 경로로 연결 (원본: Doteuu_Core/workspace/cargo-config.toml)
+├─ Doteuu_Core\
+├─ DoteuuServerEngine\
+├─ Doteuu_Launcher\
+└─ Doteuu_Publisher\
+```
+
+- 각 폴더는 독립된 git 저장소다. 커밋·브랜치·푸시는 저장소별로 한다.
+- 제품은 Core를 git 태그로 의존한다(`git = "https://github.com/Doteuu-Graphics/Doteuu_Core", tag = "vX.Y.Z"`). 작업 공간 안에서는 상위 `.cargo/config.toml`의 `[patch]`가 로컬 Core를 쓰게 한다. 저장소를 따로 내려받으면 태그 버전으로 빌드된다.
+
+## 10. 결정 기록
+
+| 번호 | 날짜 | 결정 |
+| --- | --- | --- |
+| E-001 | 2026-11-28 | 브랜드는 Doteuu(개발 주체) + dot.(제품군). 제품은 Server Engine / Publisher / Launcher |
+| E-002 | 2026-11-28 | 제품끼리는 파일 계약과 인증된 HTTP API로만 연결, 각 제품 단독 동작 보장 |
+| E-003 | 2026-11-28 | 공유 코드·명세는 `Doteuu_Core` 저장소에 두고 git 태그로 의존, 작업 공간에서는 `[patch]`로 로컬 연결 |
+| E-004 | 2026-11-28 | 네 저장소를 `E:\A01_Dev\doteuu` 아래에 두고 함께 개발(모노레포·서브모듈은 쓰지 않음) |
