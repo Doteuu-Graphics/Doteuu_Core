@@ -1,0 +1,333 @@
+# 배포 명세 v1 (초안)
+
+> 문서 종류: 파일 계약 명세 · 상태: **초안** (태그 전, 바뀔 수 있음) · 최종 수정: 2026-11-28
+> 생태계 기준: [`ECOSYSTEM.md`](../ECOSYSTEM.md) §5 · 스키마: [`schemas/v1/`](../../schemas/v1/) · 예시: [`examples/v1/`](../../examples/v1/)
+> 외부 사실 확인(2026-11-28): Modrinth 모드팩 형식(`.mrpack`)·API v2 Version·Project 객체, Microsoft Learn의 팩 `manifest.json`·BDS 시작하기·`server.properties` 문서. 출처는 §10.
+
+이 문서는 dot. 생태계의 세 가지 공개 파일 계약을 정한다.
+
+| 파일 | `format` 값 | 만드는 쪽 | 읽는 쪽 | 무엇 |
+| --- | --- | --- | --- | --- |
+| `server-manifest.json` | `dot.server-manifest` | Publisher, 사람 | Server Engine | 서버 폴더에 깔 파일과 팩 |
+| `client-manifest.json` | `dot.client-manifest` | Publisher, 사람 | Launcher | 게임(인스턴스) 폴더에 깔 파일 |
+| `distribution.json` | `dot.distribution` | Publisher, 사람 | Launcher | 런처에 보일 서버 목록과 채널별 명세 위치 |
+
+`dot-project.json`(Publisher의 프로젝트 원본)은 v1 공개 계약에 넣지 않는다 (§9).
+
+문서 속 "반드시(MUST)", "해야 한다(SHOULD)", "해도 된다(MAY)"는 RFC 2119의 뜻으로 쓴다.
+
+---
+
+## 1. 설계 원칙
+
+1. **사람이 손으로 쓸 수 있다.** 필수 필드를 적게 두고, 기본값이 있는 필드는 생략해도 된다. 다른 도구가 만들어도 된다.
+2. **읽는 쪽이 안전을 책임진다.** 명세는 믿을 수 없는 입력으로 다룬다. 경로·해시·크기·주소 규칙을 읽는 쪽이 모두 검사하고, 하나라도 어기면 **적용하지 않는다**(일부만 적용하지 않는다).
+3. **게임 본체는 명세로 나르지 않는다.** 서버 프로그램(BDS·서버 JAR)·모드 로더·Java 런타임·마인크래프트 클라이언트는 명세에 파일로 넣지 않는다. 명세는 `minecraft.version`·`loader`로 **무엇을 원하는지**만 적고, 읽는 쪽이 공식 출처에서 직접 받는다 (서버 엔진의 "공식 출처만 자동 다운로드" 원칙, E-006).
+4. **사람이 관리하는 데이터는 건드리지 않는다.** 월드, 서버 설정, 허용 목록, 스크린샷 같은 것은 명세로 바꿀 수 없다 (§5.3, §6.3). EULA 동의 파일도 명세로 쓸 수 없다.
+5. **바뀐 것만 받는다.** 같은 내용인지는 해시로 판단한다. 명세의 `version`은 사람에게 보여 주는 표시일 뿐 비교하지 않는다.
+
+## 2. 공통 규칙
+
+### 2.1 인코딩과 크기
+- JSON(RFC 8259), UTF-8. 읽는 쪽은 앞의 BOM을 무시해야 한다(SHOULD).
+- 읽는 쪽은 16MiB가 넘는 명세 파일을 거부해도 된다(MAY).
+
+### 2.2 공통 머리 필드
+| 필드 | 형식 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `format` | 문자열 | ✅ | 파일 종류. 위 표의 값 중 하나 |
+| `schemaVersion` | 정수 | ✅ | 이 문서는 `1` |
+| `id` | 문자열 | ✅ | 이 배포의 고정 식별자. `^[a-z0-9][a-z0-9._-]{0,63}$`. 같은 서버(또는 배포)의 버전이 바뀌어도 그대로 둔다 |
+| `name` | 문자열 | | 사람에게 보일 이름 (1~100자) |
+| `version` | 문자열 | ✅(명세) / 선택(`distribution`) | 배포 버전 표시 (1~64자, 형식 자유). 비교하지 않는다 |
+| `createdAt` | 문자열 | | 만든 시각, RFC 3339 (`2026-11-28T12:00:00+09:00`) |
+| `generator` | 객체 | | 만든 도구 `{ "name": "Dot Publisher", "version": "0.1.0" }` |
+
+- `$schema` 필드는 써도 되고 읽는 쪽은 무시한다.
+
+### 2.3 버전과 호환 (`schemaVersion`)
+- **모르는 필드는 무시한다.** 필드를 더하는 변경은 `schemaVersion`을 올리지 않는다.
+- 도구가 자기만의 필드를 넣을 때는 `x-` 접두사를 쓴다(`x-publisher-notes`). 앞으로 정식 필드와 겹치지 않는다.
+- 읽는 쪽이 아는 것보다 큰 `schemaVersion`을 만나면 **적용하지 않고** "프로그램을 업데이트하라"고 알린다.
+- 하위 호환을 깨는 변경(필드 뜻·기본값 변경, 필수 필드 추가)만 `schemaVersion`을 올린다. 읽는 쪽은 이전 버전 읽기를 유지한다.
+- **모르는 열거값**(예: 새 `sync` 값)을 만나면 그 값을 가진 항목을 처리할 수 없는 것으로 본다. 명세의 파일·팩 항목이면 명세 전체를 적용하지 않고, `distribution`의 서버 항목이면 그 서버만 목록에서 뺀다. 그래서 열거값 추가는 `schemaVersion`을 올리지 않아도 오래된 읽는 쪽이 안전하게 멈춘다.
+- 예약 필드: `signatures`(명세 서명, 2단계 이후). 지금은 쓰지 않는다.
+
+### 2.4 경로 (`path`)
+명세 안의 모든 경로는 **기준 폴더**(서버 명세는 서버 폴더, 클라이언트 명세는 게임 폴더)에 대한 상대 경로다. 읽는 쪽은 다음을 모두 검사해야 한다(MUST). 하나라도 어기면 명세 전체를 거부한다.
+
+- 구분자는 `/`만. `\`는 쓸 수 없다.
+- `/`·드라이브 이름(`C:`)으로 시작하지 않는다. `:`는 어디에도 쓸 수 없다(드라이브, NTFS 대체 스트림).
+- 빈 조각(`a//b`), `.`, `..` 조각이 없다.
+- 제어 문자(U+0000~U+001F)와 `* ? " < > |`가 없다.
+- 조각이 공백이나 `.`으로 끝나지 않는다.
+- 조각이 Windows 예약 이름이 아니다: `CON PRN AUX NUL COM1~COM9 LPT1~LPT9` (대소문자 무시, 확장자가 붙어도 예약 이름이다: `nul.txt`).
+- 조각은 255바이트, 전체는 1024바이트 이하.
+- 한 명세 안에서 **대소문자를 무시하고 같은 경로가 두 번** 나오지 않는다. 한 경로가 다른 경로의 상위 폴더여도 안 된다(`mods/a.jar`와 `mods/a.jar/b`).
+- 적용할 때 실제 경로가 기준 폴더 밖으로 나가지 않는지 다시 확인한다(심볼릭 링크·정션을 따라가지 않는다).
+
+Modrinth `.mrpack`의 경로 규칙(`..` 금지, 드라이브·`/`·`\`로 시작 금지)을 포함하고 Windows 규칙을 더했다.
+
+### 2.5 경로 패턴 (`protectedPaths`)
+- §2.4 규칙에 `*`(한 조각 안의 아무 글자)와 `**`(여러 조각)만 더한다. 대소문자를 무시한다.
+- 폴더 이름만 쓰면(`screenshots`) 그 폴더와 아래 전체(`screenshots/**`)를 뜻한다.
+
+### 2.6 해시 (`hashes`)
+| 키 | 길이 | 쓰임 |
+| --- | --- | --- |
+| `sha256` | 소문자 16진수 64자 | 검증용 (Publisher가 직접 만든 파일의 기본) |
+| `sha512` | 소문자 16진수 128자 | 검증용 (Modrinth가 제공하므로 내려받지 않고 명세를 만들 수 있다) |
+| `sha1` | 소문자 16진수 40자 | 참고용. 검증 근거로 쓰지 않는다 |
+
+- `sha256`과 `sha512` 중 **하나 이상**이 반드시 있다 (E-005).
+- 읽는 쪽은 `sha256`·`sha512`를 모두 지원해야 하고(MUST), 있는 것은 **모두** 맞아야 한다.
+- 모르는 해시 키는 무시한다.
+
+### 2.7 크기 (`size`)
+- 바이트 단위 정수, 필수. 읽는 쪽은 받는 중에 `size`를 넘으면 즉시 끊고 거부한다. 다 받은 뒤 크기가 다르면 거부한다.
+
+### 2.8 받을 곳 (`sources`)
+```json
+"sources": [
+  { "url": "https://cdn.modrinth.com/data/AANobbMI/versions/u1OEbNKx/sodium-fabric-0.6.0+mc1.21.1.jar" },
+  { "url": "files/sodium-fabric-0.6.0+mc1.21.1.jar" }
+]
+```
+- 1개 이상, 적힌 순서대로 시도한다. 하나가 실패하거나 해시가 틀리면 다음으로 넘어간다.
+- `url`은 `https:` 절대 주소이거나 **상대 주소**다. 상대 주소는 명세 파일의 위치를 기준으로 푼다(RFC 3986). 명세를 로컬 파일로 열었다면 명세 파일이 있는 폴더 기준이다.
+- 상대 주소에는 `..` 조각을 쓸 수 없고 `//`로 시작할 수 없다. 그래서 상대 주소는 늘 명세 파일이 있는 폴더 아래를 가리킨다.
+- `http:`, `file:` 등 다른 스킴은 거부한다. 리디렉션은 최대 5번, `https:`로만 따라간다.
+- 주소는 RFC 3986에 맞게 인코딩한다(인코딩하지 않은 공백 금지).
+- Publisher가 직접 만든 파일은 관리자의 저장소(로컬 폴더·Google Drive·S3 등)에 올리고, 공개 모드는 원본 주소만 적는다 (ECOSYSTEM §5).
+- **처음 보는 호스트**가 명세에 있으면 읽는 쪽은 적용 전에 사람에게 호스트 목록을 보여 주고 확인을 받아야 한다(SHOULD). 확인한 호스트는 그 배포(`id`)에 대해 기억해도 된다.
+- 소스 객체의 다른 종류(예: 저장소 연결로 받기)는 나중에 필드를 더해 넣는다. 지금 `url`이 없는 소스는 건너뛴다.
+
+## 3. 파일 항목 (`files[]`)
+
+두 명세가 같은 파일 항목을 쓴다.
+
+| 필드 | 형식 | 필수 | 기본 | 설명 |
+| --- | --- | --- | --- | --- |
+| `path` | 경로 | ✅ | | 놓을 곳 (§2.4) |
+| `type` | `file` \| `archive` | | `file` | `archive`면 받은 ZIP을 `path` **폴더**에 푼다 (§3.2) |
+| `size` | 정수 | ✅ | | 받는 파일의 크기 (§2.7) |
+| `hashes` | 객체 | ✅ | | 받는 파일의 해시 (§2.6) |
+| `sources` | 배열 | ✅ | | 받을 곳 (§2.8) |
+| `sync` | `enforce` \| `initial` | | `enforce` | 동기화 정책 (§3.1) |
+| `group` | 문자열 | | | 선택 설치 묶음 id. **클라이언트 명세만** (§6.2) |
+| `unpackedSize` | 정수 | | | `archive`를 푼 전체 크기. 있으면 넘을 때 거부 |
+| `origin` | 객체 | | | 출처 정보, 적용에 쓰지 않음 (§3.3) |
+
+### 3.1 동기화 정책 (`sync`)
+| 값 | 뜻 | 예 |
+| --- | --- | --- |
+| `enforce` | 동기화할 때마다 명세와 같게 만든다. 해시가 다르면 바꾼다 | `mods/*.jar`, 서버 팩 |
+| `initial` | 없을 때만 놓는다. 그 뒤로는 사용자가 바꿔도 그대로 둔다 | `options.txt`, 기본 설정 파일 |
+
+ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
+- **선택 설치**(`shaderpacks/*`) → 클라이언트 명세의 `group` + `optionalGroups` (§6.2)
+- **사용자 관리**(`screenshots/*`) → `protectedPaths`와 기본 보호 경로 (§5.3, §6.3)
+
+### 3.2 묶음 파일 (`type: "archive"`)
+- 받은 파일은 ZIP이다. `path`는 **폴더**이고 ZIP의 내용을 그 폴더에 푼다. Bedrock 팩(`.mcpack`)이나 설정 폴더 묶음에 쓴다.
+- `enforce`면 그 폴더를 ZIP 내용과 **똑같이** 만든다(ZIP에 없는 파일은 치운다, §4.3).
+- ZIP 안의 각 항목 경로도 §2.4 규칙으로 검사한다(Zip Slip 방지). 심볼릭 링크 항목은 거부한다.
+- 풀어낸 전체 크기가 `unpackedSize`(있으면) 또는 읽는 쪽의 상한(권장 2GiB)을 넘으면 거부한다.
+- ZIP 맨 위에 폴더가 하나뿐이고 그 안에 내용이 있어도 그 폴더를 벗기지 않는다. 만드는 쪽이 맞춰서 묶는다.
+
+### 3.3 출처 (`origin`)
+적용에는 쓰지 않는 참고 정보다. Publisher가 업데이트 확인·화면 표시에 쓴다.
+```json
+"origin": { "provider": "modrinth", "projectId": "AANobbMI", "versionId": "u1OEbNKx" }
+```
+`provider` 값: `modrinth`, `curseforge`, `url`, `local` (모르는 값은 무시 — 이 필드는 §2.3의 열거값 규칙에서 뺀다).
+
+## 4. 적용 절차 (읽는 쪽 공통)
+
+명세의 결과는 "이 파일들이 이 상태여야 한다"이다. 어떻게 맞추는지는 제품이 정하되, 다음을 지킨다.
+
+### 4.1 순서
+1. **검사**: `format`·`schemaVersion`, 스키마, §2.4 경로, 예약·보호 경로, 중복, 참조(`group`, 팩 경로). 실패하면 아무것도 바꾸지 않는다.
+2. **계획**: 지금 상태와 비교해 받을 것·바꿀 것·치울 것을 정한다. 해시가 같은 파일은 받지 않는다. 사람에게 요약을 보여 줄 수 있어야 한다.
+3. **받기**: 같은 드라이브의 임시 폴더에 받고 크기·해시를 확인한다. 받은 파일은 해시로 캐시해 다음에 다시 쓴다(SHOULD).
+4. **바꾸기**: 바뀌는 파일의 원래 내용을 옆에 옮겨 두고 바꾼다. 중간에 실패하면 옮겨 둔 것으로 되돌린다.
+5. **기록**: 읽는 쪽 자신의 상태 기록(§4.2)을 마지막에 쓴다.
+
+### 4.2 상태 기록
+- 읽는 쪽은 자기가 놓은 파일의 경로·해시·정책을 따로 기록한다(형식은 제품이 정함, 공개 계약 아님).
+- 이 기록으로 "명세에서 빠진 파일"을 안다.
+
+### 4.3 빠진 파일 치우기
+- 이전 명세로 **읽는 쪽이 놓았고** 새 명세에 없는 `enforce` 파일은 치운다. 단 지금 해시가 놓을 때와 다르면(사람이 고쳤으면) 치우지 않고 알린다.
+- `initial` 파일은 명세에서 빠져도 치우지 않는다.
+- `managedDirectories`에 적힌 폴더는 명세에 없는 파일을 **모두** 치운다(사람이 넣은 모드가 서버와 어긋나는 것을 막는다). 보호 경로는 예외다.
+- "치운다"는 지우는 것이 아니라 읽는 쪽의 보관 폴더로 **옮기는 것**이다(SHOULD). 되돌릴 수 있어야 한다.
+
+## 5. `server-manifest.json`
+
+기준 폴더: **서버 폴더** — Bedrock은 `bedrock_server(.exe)`가 있는 폴더, Java는 서버 JAR가 있는 폴더. 도트 서버 엔진에서는 인스턴스의 `server/` 폴더다.
+
+### 5.1 필드
+| 필드 | 형식 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| 공통 머리 (§2.2) | | ✅ | `format: "dot.server-manifest"` |
+| `minecraft` | 객체 | ✅ | `{ "edition": "bedrock" \| "java", "version": "1.21.40" }` — 이 버전의 공식 서버가 필요하다는 뜻 |
+| `loader` | 객체 | | Java만. `{ "type": "fabric" \| "quilt" \| "forge" \| "neoforge", "version": "0.16.9" }`. 없으면 바닐라. Bedrock에 있으면 거부 |
+| `files` | 배열 | ✅ | 파일 항목 (§3). 비어도 된다. `group`은 쓸 수 없다 |
+| `managedDirectories` | 경로 배열 | | §4.3 |
+| `protectedPaths` | 패턴 배열 | | 읽는 쪽이 절대 바꾸거나 치우지 않을 곳. 명세의 파일이 여기에 걸리면 거부 |
+| `bedrock` | 객체 | | Bedrock만 (§5.2) |
+
+- 읽는 쪽은 `minecraft.version`과 지금 서버 버전이 다르면 적용 전에 알려야 한다. 버전을 맞추는 것(엔진의 서버 업데이트)은 사람이 정한다.
+
+### 5.2 Bedrock 팩 (`bedrock`)
+```json
+"bedrock": {
+  "packs": [
+    { "type": "behavior", "uuid": "1f6a9c2e-...", "path": "behavior_packs/dot_example_bp" },
+    { "type": "resource", "uuid": "8b3d0e47-...", "path": "resource_packs/dot_example_rp" }
+  ],
+  "requireClientPacks": true
+}
+```
+| 필드 | 형식 | 설명 |
+| --- | --- | --- |
+| `packs[].type` | `behavior` \| `resource` | 팩 종류 |
+| `packs[].uuid` | UUID | 팩 `manifest.json`의 `header.uuid`. 풀어낸 팩과 다르면 거부 |
+| `packs[].version` | 문자열 | 있으면 `header.version`과 맞는지 확인 (`"1.0.0"`). 배열 `[1,0,0]` 형식의 팩도 같은 값이면 맞다 |
+| `packs[].path` | 경로 | 팩 폴더. `files`에 같은 경로의 `archive` 항목이 있어야 한다 |
+| `requireClientPacks` | 불리언 | 있으면 `server.properties`의 `texturepack-required`를 이 값으로 둔다 |
+
+- 팩 폴더는 서버 맨 위의 `behavior_packs/`·`resource_packs/` 아래에 둔다. Microsoft 문서에 따르면 이곳의 팩은 서버의 어느 월드에서나 쓸 수 있다(월드 폴더 안의 팩은 그 월드에서만). 월드 폴더(`worlds/**`)는 예약 경로라 명세로 쓸 수 없다.
+- 읽는 쪽은 지금 월드(`level-name`)의 `world_behavior_packs.json`·`world_resource_packs.json`에 `packs`를 켠다(`pack_id`·`version`). 명세에서 빠진 팩은 이전에 자기가 켠 것만 끈다. 이 파일 형식은 Microsoft 시작하기 문서에 없어 서버 엔진의 기존 구현(수집 애드온, `collector.rs`)을 따른다.
+- 실행 중인 서버에는 적용하지 않는다. 엔진은 정지 상태에서만 적용하거나(1단계), 백업 → 정지 → 적용 → 시작 → 확인을 스스로 한다(3단계, ECOSYSTEM §4).
+
+### 5.3 예약 경로 (명세로 쓸 수 없음)
+| 에디션 | 경로 | 이유 |
+| --- | --- | --- |
+| 공통 | `server.properties` | 포트·공개 설정은 엔진이 관리. 팩 강제 여부만 `requireClientPacks`로 |
+| Bedrock | `bedrock_server`, `bedrock_server.exe`, `*.dll`(맨 위) | 서버 프로그램은 공식 출처에서 |
+| Bedrock | `worlds/**`, `allowlist.json`, `permissions.json` | 월드·권한은 사람이 관리 |
+| Java | `eula.txt` | **EULA 자동 동의 금지** |
+| Java | `*.jar`(맨 위), `libraries/**`, `versions/**` | 서버·로더는 공식 출처에서 |
+| Java | `world/**`, `world_nether/**`, `world_the_end/**`, `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json`, `usercache.json` | 월드·권한은 사람이 관리 (Java 목록은 엔진 M6에서 확정) |
+
+읽는 쪽은 자기만의 예약 경로를 더할 수 있다(예: 엔진의 수집 애드온 `behavior_packs/dse_collector`). 명세가 그 경로를 쓰면 거부하고 이유를 알린다.
+
+## 6. `client-manifest.json`
+
+기준 폴더: **게임 폴더**(인스턴스의 `.minecraft`에 해당하는 폴더). v1은 Java만 다룬다(런처는 Java부터, ECOSYSTEM §6).
+
+### 6.1 필드
+| 필드 | 형식 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| 공통 머리 (§2.2) | | ✅ | `format: "dot.client-manifest"` |
+| `minecraft` | 객체 | ✅ | `{ "edition": "java", "version": "1.21.1" }` |
+| `loader` | 객체 | | §5.1과 같음 |
+| `java` | 객체 | | `{ "majorVersion": 21 }` — 권장 Java. 없으면 런처가 공식 버전 정보로 정한다 |
+| `files` | 배열 | ✅ | 파일 항목 (§3) |
+| `optionalGroups` | 배열 | | 선택 설치 묶음 (§6.2) |
+| `managedDirectories` | 경로 배열 | | §4.3 (보통 `mods`) |
+| `protectedPaths` | 패턴 배열 | | §5.1과 같은 뜻. 기본 보호 경로(§6.3)에 더한다 |
+
+### 6.2 선택 설치 (`optionalGroups`)
+```json
+"optionalGroups": [
+  { "id": "shaders", "name": "쉐이더", "description": "사양이 높은 PC 권장", "default": false }
+]
+```
+- 파일의 `group`이 묶음 `id`를 가리킨다. 없는 `id`를 가리키면 거부. `group`이 없는 파일은 필수다.
+- 플레이어의 선택은 런처가 기억한다. 처음에는 `default`를 따른다. 묶음을 끄면 그 묶음 파일을 §4.3처럼 치운다.
+- 묶음 `id`는 `^[a-z0-9][a-z0-9._-]{0,63}$`.
+
+### 6.3 기본 보호 경로 (런처가 늘 지킴)
+`saves`, `screenshots`, `logs`, `crash-reports`, `servers.dat`. 명세가 이 경로에 파일을 두면 거부한다.
+
+`resourcepacks`·`shaderpacks`에는 명세 파일을 둘 수 있다. 플레이어가 직접 넣은 파일은 그 폴더가 `managedDirectories`에 없는 한 건드리지 않는다(§4.3).
+
+## 7. `distribution.json`
+
+런처가 구독하는 목록. 서버마다 채널(Stable·Beta 등)과 그 채널의 클라이언트 명세 위치를 적는다.
+
+### 7.1 필드
+| 필드 | 형식 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| 공통 머리 (§2.2) | | ✅ | `format: "dot.distribution"`, `version`은 선택 |
+| `updatedAt` | 문자열 | | RFC 3339 |
+| `servers` | 배열 | ✅ | §7.2 |
+
+### 7.2 서버 항목 (`servers[]`)
+| 필드 | 형식 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| `id` | 식별자 | ✅ | 목록 안에서 고유 |
+| `name` | 문자열 | ✅ | |
+| `description` | 문자열 | | |
+| `edition` | `java` \| `bedrock` | ✅ | 런처가 다루지 않는 에디션이면 그 서버를 목록에서 뺀다 |
+| `address` | 객체 | ✅ | `{ "host": "play.example.com", "port": 25565 }`. `port`는 선택(에디션 기본값) |
+| `icon` | 참조 | | PNG 아이콘 (§7.3) |
+| `channels` | 배열 | ✅ | `{ "id": "stable", "name": "안정", "manifest": 참조 }`. 1개 이상, `id`는 서버 안에서 고유 |
+| `defaultChannel` | 문자열 | | 없으면 첫 채널 |
+
+- 롤백은 채널의 `manifest`를 예전 명세로 다시 가리키는 것이다. 런처는 해시가 바뀌면 다시 맞춘다.
+
+### 7.3 참조 객체
+명세·아이콘처럼 다른 파일을 가리킬 때 쓴다. 파일 항목에서 `path`·`sync`를 뺀 모양이다.
+```json
+"manifest": {
+  "url": "survival/stable/client-manifest.json",
+  "size": 18234,
+  "hashes": { "sha256": "…" }
+}
+```
+- `url` 규칙은 §2.8과 같다(상대 주소는 `distribution.json` 위치 기준).
+- 해시가 있으므로, `distribution.json`을 믿을 수 있으면 그 아래 명세와 파일도 모두 검증된다. `distribution.json` 자체의 신뢰(서명)는 2단계 이후(§2.3 `signatures`).
+
+## 8. 예시
+
+[`examples/v1/`](../../examples/v1/)에 있다. 해시는 형식만 맞춘 가짜 값이다.
+- `bedrock-server-manifest.json` — 팩 두 개를 넣는 Bedrock 서버
+- `java-server-manifest.json` — Fabric 서버 모드
+- `java-client-manifest.json` — 필수 모드, 처음만 놓는 설정, 선택 쉐이더
+- `distribution.json` — 서버 하나, 채널 두 개
+- `invalid/` — 반드시 거부돼야 하는 예 (검사기 시험용)
+
+검사: `python -I scripts/check_manifests.py` (Python 3.10+, `jsonschema` 4.18+). JSON 스키마로 못 잡는 규칙(대소문자 중복, 예약 이름, 예약·보호 경로, 참조)까지 검사한다. `dot-manifest` 크레이트가 생기면 같은 예시로 시험하고 이 스크립트는 걸음마용으로 남긴다.
+
+## 9. v1에 넣지 않은 것
+
+| 항목 | 이유 / 언제 |
+| --- | --- |
+| `dot-project.json` | Publisher만 쓰고 Publisher만 읽는 원본이라 공개 계약일 필요가 없다. Publisher 기술 스택을 정할 때 Publisher 저장소에서 정한다(E-007). 아래 §9.1 메모 참고 |
+| 명세 서명 | 2단계 이후 (`signatures` 예약) |
+| 증분·조각 전송 | `dot-transfer`를 만들 때 |
+| 서버 설정(`server.properties`) 배포 | 엔진이 관리하는 값(포트·공개)과 충돌한다. 필요하면 허용할 키 목록을 정해 따로 더한다 |
+| 실행 인자(JVM 메모리 등) | 런처 기능을 정할 때 |
+| Bedrock 클라이언트 명세 | BDS가 팩을 접속한 클라이언트에 보낸다(ECOSYSTEM §6 — Microsoft 문서에서는 `texturepack-required` 설명 "클라이언트가 그 팩을 쓰게 강제"까지만 확인) |
+
+### 9.1 Publisher 메모 — Modrinth `environment`를 두 명세로 나누기
+Modrinth API v2의 Version 객체는 `environment`(필수 문자열)를 가진다. Project의 `client_side`·`server_side`는 "Deprecated - use `environment` instead"로 표시돼 있다(2026-11-28 확인). 아래 표는 값 이름으로 짐작한 기본 분류이고, 각 값의 정확한 뜻(Modrinth 블로그)은 Publisher를 구현할 때 확인한다.
+
+| `environment` | 서버 명세 | 클라이언트 명세 |
+| --- | --- | --- |
+| `client_and_server`, `client_or_server_prefers_both` | 넣음 | 넣음 |
+| `client_only` | — | 넣음 |
+| `client_only_server_optional` | 관리자 선택 | 넣음 |
+| `server_only`, `dedicated_server_only` | 넣음 | — |
+| `server_only_client_optional` | 넣음 | 선택 묶음 |
+| `client_or_server` | 관리자에게 묻기 | 관리자에게 묻기 |
+| `singleplayer_only` | — | 경고 후 관리자 선택 |
+| `unknown` | 관리자에게 묻기 | 관리자에게 묻기 |
+
+관리자의 명시 설정이 늘 우선한다(ECOSYSTEM §5의 판단 순서). `.mrpack`의 `env`(`required`·`optional`·`unsupported`)는 옛 어휘라 가져올 때만 변환한다.
+
+## 10. 출처 (2026-11-28 확인)
+- Modrinth, "Modrinth Modpack Format (.mrpack)" — https://support.modrinth.com/en/articles/8802351-modrinth-modpack-format-mrpack (경로 규칙, `hashes`의 sha1·sha512 필수, `env`, `downloads` HTTPS·도메인 허용 목록, overrides)
+- Modrinth API v2 — https://docs.modrinth.com/api/operations/getversion/ , https://docs.modrinth.com/api/operations/getproject/ (`environment` 값 10종, `files[].hashes`, `client_side`·`server_side` 폐기 예정)
+- Microsoft Learn, "pack manifest" — https://learn.microsoft.com/en-us/minecraft/creator/reference/content/addonsreference/packmanifest (`header.uuid`, `header.version` 배열 또는 SemVer 문자열, `format_version` 3은 미리보기이며 문자열 버전 필수)
+- Microsoft Learn, "Bedrock Dedicated Server 시작하기" — https://learn.microsoft.com/en-us/minecraft/creator/documents/bedrockserver/getting-started (맨 위 `behavior_packs/`·`resource_packs/`는 모든 월드, 월드 폴더 안의 팩은 그 월드만)
+- Microsoft Learn, "server.properties" — https://learn.microsoft.com/en-us/minecraft/creator/documents/bedrockserver/server-properties (`texturepack-required`, 기본 false)
+
+## 11. 변경 기록
+| 날짜 | 변경 |
+| --- | --- |
+| 2026-11-28 | 초안 작성: 공통 규칙, 파일 항목, 적용 절차, 세 파일 형식, JSON 스키마·예시·검사기 |

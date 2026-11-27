@@ -1,0 +1,63 @@
+{
+  "x-expect": "reject: drive letter (2.4)",
+  "format": "dot.server-manifest",
+  "schemaVersion": 1,
+  "id": "dot-survival",
+  "name": "도트 야생",
+  "version": "1.4.0",
+  "createdAt": "2026-11-28T12:00:00+09:00",
+  "generator": {
+    "name": "Dot Publisher",
+    "version": "0.1.0"
+  },
+  "minecraft": {
+    "edition": "java",
+    "version": "1.21.1"
+  },
+  "loader": {
+    "type": "fabric",
+    "version": "0.16.9"
+  },
+  "managedDirectories": [
+    "mods"
+  ],
+  "protectedPaths": [
+    "config/luckperms"
+  ],
+  "files": [
+    {
+      "path": "C:/Windows/evil.dll",
+      "size": 2264512,
+      "hashes": {
+        "sha512": "0fe0713995fb9035b511c562b77d59511f1538768b13605367586baa5d7cb769bd9cdf31e9dbd57be04b1e3da93777cf89c1a651defa72030a2e5a8cded77b26",
+        "sha1": "6f07dc1d0a287f925d7672e6884d85ceb3f339ed"
+      },
+      "sources": [
+        {
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/example/fabric-api-0.115.0%2B1.21.1.jar"
+        }
+      ],
+      "origin": {
+        "provider": "modrinth",
+        "projectId": "P7dR8mSH",
+        "versionId": "example"
+      }
+    },
+    {
+      "path": "config/dot-survival/rules.json",
+      "size": 812,
+      "sync": "initial",
+      "hashes": {
+        "sha256": "adc893888d852b4c88d7b6ba287956ac03eae7364f0f114c22b49b21fed0e0a1"
+      },
+      "sources": [
+        {
+          "url": "files/config/dot-survival/rules.json"
+        }
+      ],
+      "origin": {
+        "provider": "local"
+      }
+    }
+  ]
+}

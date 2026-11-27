@@ -48,9 +48,11 @@
 
 ## 5. 파일 계약 (초안, Core에서 확정)
 
+> 상세 명세: [`specs/MANIFEST_V1.md`](specs/MANIFEST_V1.md) (v1 초안, 2026-11-28) · 스키마 `schemas/v1/` · 예시 `examples/v1/`
+
 | 파일 | 만드는 쪽 | 읽는 쪽 | 내용 |
 | --- | --- | --- | --- |
-| `dot-project.json` | Publisher | Publisher | 프로젝트 원본: 마인크래프트 버전, 로더, 모드(출처·버전·서버/클라이언트 대상) |
+| `dot-project.json` | Publisher | Publisher | 프로젝트 원본: 마인크래프트 버전, 로더, 모드(출처·버전·서버/클라이언트 대상). **공개 계약 아님** — Publisher 저장소에서 정한다(E-007) |
 | `server-manifest.json` | Publisher (또는 사람) | Server Engine | 서버에 깔 파일: 경로·크기·SHA-256·다운로드 주소·동기화 정책 |
 | `client-manifest.json` | Publisher (또는 사람) | Launcher | 클라이언트에 깔 파일과 동기화 정책 |
 | `distribution.json` | Publisher | Launcher | 런처에 보일 서버 목록과 배포 채널·버전 |
@@ -107,3 +109,7 @@ E:\A01_Dev\doteuu\
 | E-002 | 2026-11-28 | 제품끼리는 파일 계약과 인증된 HTTP API로만 연결, 각 제품 단독 동작 보장 |
 | E-003 | 2026-11-28 | 공유 코드·명세는 `Doteuu_Core` 저장소에 두고 git 태그로 의존, 작업 공간에서는 `[patch]`로 로컬 연결 |
 | E-004 | 2026-11-28 | 네 저장소를 `E:\A01_Dev\doteuu` 아래에 두고 함께 개발(모노레포·서브모듈은 쓰지 않음) |
+| E-005 | 2026-11-28 | 명세의 파일 해시는 `sha256`·`sha512` 중 하나 이상(읽는 쪽은 둘 다 지원, 있는 것은 모두 검증). `sha1`은 참고용. Modrinth가 sha1·sha512만 주므로 공개 모드는 내려받지 않고 명세를 만들 수 있게 한다 (MANIFEST_V1 §2.6) |
+| E-006 | 2026-11-28 | 서버 프로그램·모드 로더·Java·게임 본체는 명세로 나르지 않는다. 명세는 `minecraft.version`·`loader`로 원하는 것만 적고 읽는 쪽이 공식 출처에서 받는다. 월드·권한·`server.properties`·`eula.txt`는 예약 경로 (MANIFEST_V1 §1, §5.3) |
+| E-007 | 2026-11-28 | `dot-project.json`은 Publisher 내부 형식으로 두고 v1 공개 계약에서 뺀다. 공개 계약은 `server-manifest`·`client-manifest`·`distribution` 세 개 (MANIFEST_V1 §9) |
+| E-008 | 2026-11-28 | 모르는 필드는 무시하고(`x-` 접두사는 도구 전용), 모르는 열거값은 그 항목을 처리하지 않는다(명세는 전체 거부, 배포 목록은 그 서버만 뺌). 그래서 열거값 추가는 `schemaVersion`을 올리지 않는다 (MANIFEST_V1 §2.3) |

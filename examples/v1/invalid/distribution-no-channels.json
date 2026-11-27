@@ -1,0 +1,33 @@
+{
+  "x-expect": "reject: server without channels (7.2)",
+  "format": "dot.distribution",
+  "schemaVersion": 1,
+  "id": "dot-network",
+  "name": "도트 네트워크",
+  "updatedAt": "2026-11-28T12:00:00+09:00",
+  "generator": {
+    "name": "Dot Publisher",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "id": "dot-survival",
+      "name": "도트 야생",
+      "description": "Fabric 1.21.1 야생 서버",
+      "edition": "java",
+      "address": {
+        "host": "play.example.com",
+        "port": 25565
+      },
+      "icon": {
+        "url": "dot-survival/icon.png",
+        "size": 9120,
+        "hashes": {
+          "sha256": "c2d4b446a44ce54fab8e01150e24dd24f3d850c7c14dcfe31f6321341dd86874"
+        }
+      },
+      "channels": [],
+      "defaultChannel": "stable"
+    }
+  ]
+}
