@@ -41,6 +41,14 @@ SERVER_RESERVED = {
         "ops.json", "whitelist.json", "banned-players.json", "banned-ips.json", "usercache.json",
     ],
 }
+SOFTWARE_RESERVED = {
+    "paper": ["config/paper-global.yml"],
+    "purpur": ["config/paper-global.yml"],
+    "velocity": ["velocity.jar", "velocity.toml", "forwarding.secret"],
+}
+# MANIFEST_V1 5.5: secrets never travel in a manifest (matched against the file name or the whole path).
+SECRET_NAMES = ["*.pem", "*.key", "*.p12", "*.pfx", "*.jks", ".env", ".env.*", "forwarding.secret"]
+SECRET_PATHS = ["plugins/floodgate/key.pem"]
 CLIENT_PROTECTED = ["saves", "screenshots", "logs", "crash-reports", "servers.dat"]
 
 
@@ -124,9 +132,17 @@ def check_files(doc: dict, errors: list[str]) -> list[str]:
 def check_server(doc: dict, errors: list[str]) -> None:
     paths = check_files(doc, errors)
     edition = doc["minecraft"]["edition"]
-    reserved = SERVER_RESERVED["common"] + SERVER_RESERVED.get(edition, [])
+    software = doc.get("software", {}).get("name")
+    reserved = SERVER_RESERVED["common"] + SOFTWARE_RESERVED.get(software, [])
+    if software != "velocity":  # a proxy has no worlds; its own files are in SOFTWARE_RESERVED
+        reserved += SERVER_RESERVED.get(edition, [])
+    else:
+        reserved += ["eula.txt", "*.jar"]
     for path in paths:
-        if hit := matches_any(path, reserved):
+        name = path.rsplit("/", 1)[-1]
+        if matches_any(name, SECRET_NAMES) or matches_any(path, SECRET_PATHS):
+            errors.append(f"files: '{path}' is a secret file and must not be in a manifest (5.5)")
+        elif hit := matches_any(path, reserved):
             errors.append(f"files: '{path}' is a reserved server path ('{hit}')")
     archives = {e["path"].lower() for e in doc.get("files", []) if e.get("type") == "archive"}
     for i, pack in enumerate(doc.get("bedrock", {}).get("packs", [])):

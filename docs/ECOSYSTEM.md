@@ -115,3 +115,4 @@ doteuu/                  ← 작업 공간 폴더 (저장소 아님)
 | E-008 | 2026-11-28 | 모르는 필드는 무시하고(`x-` 접두사는 도구 전용), 모르는 열거값은 그 항목을 처리하지 않는다(명세는 전체 거부, 배포 목록은 그 서버만 뺌). 그래서 열거값 추가는 `schemaVersion`을 올리지 않는다 (MANIFEST_V1 §2.3) |
 | E-009 | 2026-11-28 | 배포 폴더는 `distribution.json`만 바뀌고 명세·객체는 내용 해시 이름(불변). 호스팅은 웹 폴더(상대 주소)·GitHub 저장소+Releases(Publisher가 GitHub 로그인만으로 자동)·파일별 공유 링크(미러). Google Drive·OneDrive 공유 폴더는 키 없이 경로 접근이 안 돼 다운로드 원본으로 쓰지 않음 (HOSTING H-001~H-005) |
 | E-010 | 2026-11-28 | 클라이언트 명세에 Bedrock 추가(`resource_packs/`만, 행동 팩은 서버가 보냄), 파일 `meta`, 서버 `banner`, 채널 `serverManifest`, `branding` 추가 — 하위 호환이라 `schemaVersion` 1 유지 (MANIFEST_V1 §3.4·§6.4·§7) |
+| E-011 | 2026-11-28 | C-1 크로스 플레이 서버 항목(`servers[].bedrock`: Bedrock 주소·지원 버전), C-2 서버 프로그램 `software`(vanilla·paper·purpur·velocity·fabric), C-3 비밀 파일(프록시 비밀값·Floodgate `key.pem`·인증서·`.env`)은 명세로 나르지 않고 엔진이 만들어 보관 (MANIFEST_V1 §5.3~§5.5·§7.6) |

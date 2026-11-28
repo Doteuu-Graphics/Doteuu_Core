@@ -1,0 +1,66 @@
+{
+  "x-expect": "reject: software on a Bedrock manifest (5.4)",
+  "format": "dot.server-manifest",
+  "schemaVersion": 1,
+  "id": "dot-village",
+  "name": "도트 마을",
+  "version": "2026.11.28-1",
+  "createdAt": "2026-11-28T12:00:00+09:00",
+  "generator": {
+    "name": "hand-written"
+  },
+  "minecraft": {
+    "edition": "bedrock",
+    "version": "1.26.66.1"
+  },
+  "files": [
+    {
+      "path": "behavior_packs/dot_village_bp",
+      "type": "archive",
+      "size": 48213,
+      "unpackedSize": 131072,
+      "hashes": {
+        "sha256": "836b74f12326f9f810ddaa92864686f12d5a115f54caf3717edc2534f765bc0f"
+      },
+      "sources": [
+        {
+          "url": "packs/dot_village_bp.mcpack"
+        }
+      ]
+    },
+    {
+      "path": "resource_packs/dot_village_rp",
+      "type": "archive",
+      "size": 902114,
+      "hashes": {
+        "sha256": "bbcf1789923127c18408c9666245e59098659cba59d238ed88fffc87a6f591a0"
+      },
+      "sources": [
+        {
+          "url": "packs/dot_village_rp.mcpack"
+        }
+      ]
+    }
+  ],
+  "bedrock": {
+    "packs": [
+      {
+        "type": "behavior",
+        "uuid": "1f6a9c2e-4b7d-4e21-9a3c-5d8e0f1a2b3c",
+        "version": "1.2.0",
+        "path": "behavior_packs/dot_village_bp"
+      },
+      {
+        "type": "resource",
+        "uuid": "8b3d0e47-2c19-4f6a-b5d8-7e9a0c1d2e3f",
+        "version": "1.2.0",
+        "path": "resource_packs/dot_village_rp"
+      }
+    ],
+    "requireClientPacks": true
+  },
+  "software": {
+    "name": "paper",
+    "version": "26.3"
+  }
+}

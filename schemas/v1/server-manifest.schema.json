@@ -3,29 +3,64 @@
   "$id": "urn:doteuu:schema:v1:server-manifest",
   "title": "dot. server-manifest.json v1",
   "description": "Files and packs to place in a server folder. Read by Dot Server Engine. Normative text: docs/specs/MANIFEST_V1.md section 5.",
-  "allOf": [{ "$ref": "urn:doteuu:schema:v1:common#/$defs/header" }],
+  "allOf": [
+    {
+      "$ref": "urn:doteuu:schema:v1:common#/$defs/header"
+    }
+  ],
   "type": "object",
-  "required": ["format", "version", "minecraft", "files"],
+  "required": [
+    "format",
+    "version",
+    "minecraft",
+    "files"
+  ],
   "properties": {
-    "format": { "const": "dot.server-manifest" },
+    "format": {
+      "const": "dot.server-manifest"
+    },
     "minecraft": {
       "type": "object",
-      "required": ["edition", "version"],
+      "required": [
+        "edition",
+        "version"
+      ],
       "properties": {
-        "edition": { "enum": ["bedrock", "java"] },
-        "version": { "$ref": "urn:doteuu:schema:v1:common#/$defs/gameVersion" }
+        "edition": {
+          "enum": [
+            "bedrock",
+            "java"
+          ]
+        },
+        "version": {
+          "$ref": "urn:doteuu:schema:v1:common#/$defs/gameVersion"
+        }
       }
     },
-    "loader": { "$ref": "urn:doteuu:schema:v1:common#/$defs/loader" },
+    "loader": {
+      "$ref": "urn:doteuu:schema:v1:common#/$defs/loader"
+    },
     "files": {
       "type": "array",
       "items": {
-        "allOf": [{ "$ref": "urn:doteuu:schema:v1:common#/$defs/fileEntry" }],
-        "not": { "required": ["group"] }
+        "allOf": [
+          {
+            "$ref": "urn:doteuu:schema:v1:common#/$defs/fileEntry"
+          }
+        ],
+        "not": {
+          "required": [
+            "group"
+          ]
+        }
       }
     },
-    "managedDirectories": { "$ref": "urn:doteuu:schema:v1:common#/$defs/pathList" },
-    "protectedPaths": { "$ref": "urn:doteuu:schema:v1:common#/$defs/patternList" },
+    "managedDirectories": {
+      "$ref": "urn:doteuu:schema:v1:common#/$defs/pathList"
+    },
+    "protectedPaths": {
+      "$ref": "urn:doteuu:schema:v1:common#/$defs/patternList"
+    },
     "bedrock": {
       "type": "object",
       "properties": {
@@ -33,26 +68,105 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["type", "uuid", "path"],
+            "required": [
+              "type",
+              "uuid",
+              "path"
+            ],
             "properties": {
-              "type": { "enum": ["behavior", "resource"] },
+              "type": {
+                "enum": [
+                  "behavior",
+                  "resource"
+                ]
+              },
               "uuid": {
                 "type": "string",
                 "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
               },
-              "version": { "type": "string", "minLength": 1, "maxLength": 64 },
-              "path": { "$ref": "urn:doteuu:schema:v1:common#/$defs/path" }
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "path": {
+                "$ref": "urn:doteuu:schema:v1:common#/$defs/path"
+              }
             }
           }
         },
-        "requireClientPacks": { "type": "boolean" }
+        "requireClientPacks": {
+          "type": "boolean"
+        }
+      }
+    },
+    "software": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "vanilla",
+            "paper",
+            "purpur",
+            "velocity",
+            "fabric"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "build": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
       }
     }
   },
   "if": {
-    "required": ["minecraft"],
-    "properties": { "minecraft": { "required": ["edition"], "properties": { "edition": { "const": "bedrock" } } } }
+    "required": [
+      "minecraft"
+    ],
+    "properties": {
+      "minecraft": {
+        "required": [
+          "edition"
+        ],
+        "properties": {
+          "edition": {
+            "const": "bedrock"
+          }
+        }
+      }
+    }
   },
-  "then": { "not": { "required": ["loader"] } },
-  "else": { "not": { "required": ["bedrock"] } }
+  "then": {
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "loader"
+          ]
+        },
+        {
+          "required": [
+            "software"
+          ]
+        }
+      ]
+    }
+  },
+  "else": {
+    "not": {
+      "required": [
+        "bedrock"
+      ]
+    }
+  }
 }

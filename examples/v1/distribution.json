@@ -71,6 +71,16 @@
       },
       "notices": {
         "url": "https://raw.githubusercontent.com/example/dot-notices/main/survival/notices.json"
+      },
+      "bedrock": {
+        "address": {
+          "host": "play.example.com",
+          "port": 19132
+        },
+        "versions": {
+          "min": "26.40",
+          "max": "26.66"
+        }
       }
     }
   ],

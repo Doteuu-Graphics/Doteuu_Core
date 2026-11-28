@@ -95,6 +95,9 @@
                 },
                 "serverManifest": {
                   "$ref": "urn:doteuu:schema:v1:common#/$defs/reference"
+                },
+                "bedrockManifest": {
+                  "$ref": "urn:doteuu:schema:v1:common#/$defs/reference"
                 }
               }
             }
@@ -113,6 +116,46 @@
             "properties": {
               "url": {
                 "$ref": "urn:doteuu:schema:v1:common#/$defs/url"
+              }
+            }
+          },
+          "bedrock": {
+            "type": "object",
+            "required": [
+              "address"
+            ],
+            "properties": {
+              "address": {
+                "type": "object",
+                "required": [
+                  "host"
+                ],
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253,
+                    "pattern": "^(?:[^\\s/:\\[\\]]+|\\[[0-9A-Fa-f:.]+\\])$"
+                  },
+                  "port": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  }
+                }
+              },
+              "versions": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "string",
+                    "pattern": "^[0-9]+(\\.[0-9]+)*$"
+                  },
+                  "max": {
+                    "type": "string",
+                    "pattern": "^[0-9]+(\\.[0-9]+)*$"
+                  }
+                }
               }
             }
           }

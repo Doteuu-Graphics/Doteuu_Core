@@ -181,6 +181,7 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 | --- | --- | --- | --- |
 | 공통 머리 (§2.2) | | ✅ | `format: "dot.server-manifest"` |
 | `minecraft` | 객체 | ✅ | `{ "edition": "bedrock" \| "java", "version": "1.21.40" }` — 이 버전의 공식 서버가 필요하다는 뜻 |
+| `software` | 객체 | | 서버 프로그램 `{ "name": "paper", "version": "26.3", "build": "26.3" }` (§5.4). 없으면 Java는 바닐라(또는 `loader`), Bedrock은 BDS |
 | `loader` | 객체 | | Java만. `{ "type": "fabric" \| "quilt" \| "forge" \| "neoforge", "version": "0.16.9" }`. 없으면 바닐라. Bedrock에 있으면 거부 |
 | `files` | 배열 | ✅ | 파일 항목 (§3). 비어도 된다. `group`은 쓸 수 없다 |
 | `managedDirectories` | 경로 배열 | | §4.3 |
@@ -220,8 +221,28 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 | Java | `eula.txt` | **EULA 자동 동의 금지** |
 | Java | `*.jar`(맨 위), `libraries/**`, `versions/**` | 서버·로더는 공식 출처에서 |
 | Java | `world/**`, `world_nether/**`, `world_the_end/**`, `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json`, `usercache.json` | 월드·권한은 사람이 관리 (Java 목록은 엔진 M6에서 확정) |
+| Paper | `config/paper-global.yml` | 프록시 연결 비밀값(`proxies.velocity.secret`)이 들어 있음 — 엔진이 관리 (C-3) |
+| Velocity | `velocity.jar`, `velocity.toml`, `forwarding.secret` | 프록시 설정·비밀값은 엔진이 관리 (C-3) |
+| 공통 (비밀) | 이름이 `*.pem`·`*.key`·`*.p12`·`*.pfx`·`*.jks`·`.env`·`.env.*`·`forwarding.secret`인 파일, `plugins/floodgate/key.pem` | **비밀 파일은 명세로 나르지 않는다**(§5.5) |
 
 읽는 쪽은 자기만의 예약 경로를 더할 수 있다(예: 엔진의 수집 애드온 `behavior_packs/dse_collector`). 명세가 그 경로를 쓰면 거부하고 이유를 알린다.
+
+### 5.4 서버 프로그램 (`software`)
+| 필드 | 필수 | 설명 |
+| --- | --- | --- |
+| `name` | ✅ | `vanilla` \| `paper` \| `purpur` \| `velocity` \| `fabric`. 모르는 값이면 명세 전체를 적용하지 않는다(§2.3) |
+| `version` | ✅ | 프로그램 버전. Paper·Purpur·바닐라는 게임 버전(`26.3`), Velocity는 프록시 버전(`4.3.1`) |
+| `build` | | 특정 빌드(예: Paper 빌드 이름). 없으면 읽는 쪽이 그 버전의 최신 안정 빌드를 고른다 |
+
+- 서버 프로그램 파일 자체는 명세에 넣지 않는다(E-006). 엔진이 공식 출처(PaperMC `fill.papermc.io`, Mojang 등)에서 받는다.
+- `velocity`는 프록시다. `minecraft.version`은 "이 네트워크가 목표로 하는 게임 버전"(예: `26.3`)으로 적는다. 월드가 없으므로 월드 예약 경로는 적용하지 않는다.
+- `fabric`은 `loader`의 `fabric`과 같은 뜻이다. 둘 다 있으면 버전이 같아야 한다.
+- 플러그인(`plugins/*.jar`)·설정 파일(`plugins/<이름>/…`, `config/…`)은 보통의 파일 항목으로 넣는다. `managedDirectories: ["plugins"]`로 두면 명세에 없는 플러그인 jar가 치워진다(폴더 안 설정 폴더는 `protectedPaths`로 지킬 수 있다).
+
+### 5.5 비밀값 (C-3)
+- 프록시 연결 비밀값(Velocity `forwarding.secret`, Paper `config/paper-global.yml`의 `proxies.velocity.secret`), Floodgate `key.pem`, 인증서·개인 키, `.env`는 **명세로 나르지 않는다.** 배포 폴더는 공개될 수 있기 때문이다(HOSTING).
+- 이런 값은 **읽는 쪽(서버 엔진)이 만들고 자기 비밀 저장소에 둔다.** 같은 네트워크의 프록시와 백엔드에는 엔진이 같은 값을 넣는다.
+- 읽는 쪽은 §5.3의 비밀 파일 이름·경로를 쓰는 명세를 거부해야 한다(MUST).
 
 ## 6. `client-manifest.json`
 
@@ -291,6 +312,7 @@ Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에
 | `name` | 문자열 | ✅ | |
 | `description` | 문자열 | | |
 | `edition` | `java` \| `bedrock` | ✅ | 런처가 다루지 않는 에디션이면 그 서버를 목록에서 뺀다 |
+| `bedrock` | 객체 | | **크로스 플레이**(C-1): Java 서버에 Bedrock으로도 들어올 수 있을 때. `{ "address": { "host": …, "port": 19132 }, "versions": { "min": "26.40", "max": "26.66" } }` (§7.6) |
 | `address` | 객체 | ✅ | `{ "host": "play.example.com", "port": 25565 }`. `port`는 선택(에디션 기본값) |
 | `icon` | 참조 | | PNG 아이콘, 정사각형 권장 (§7.3) |
 | `notices` | 객체 | | 이 서버의 공지 위치 `{ "url": "…/notices.json" }` (§7.5) |
@@ -322,6 +344,22 @@ Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에
 | `logo` | 참조 | 로고 이미지(PNG, 가로형) |
 | `background` | 참조 | 서버에 배너가 없을 때 쓸 기본 배경 |
 | `accentColor` | 문자열 | 강조색 `#RRGGBB`. 런처는 읽기 쉬운 대비가 안 나오면 무시한다 |
+
+### 7.6 크로스 플레이 (`servers[].bedrock`, C-1)
+Velocity + Geyser처럼 Java와 Bedrock이 같은 서버에 들어오는 경우, 서버 항목 하나로 적는다.
+
+```json
+{
+  "id": "dot-network", "name": "도트 네트워크", "edition": "java",
+  "address": { "host": "play.example.com" },
+  "bedrock": { "address": { "host": "play.example.com", "port": 19132 }, "versions": { "min": "26.40", "max": "26.66" } },
+  "channels": [ … ]
+}
+```
+
+- 런처는 Java 플레이어에게 `address`를, Bedrock 플레이어에게 `bedrock.address`와 접속 가능한 게임 버전 범위(`versions`, Geyser 지원 범위)를 보여 준다. Bedrock 게임 버전이 범위 밖이면 접속 전에 알린다.
+- `versions`의 `min`·`max`는 선택이다. 비교는 점으로 나눈 숫자 단위로 한다(`26.40` < `26.66` < `26.100`).
+- Bedrock 쪽 클라이언트 명세가 필요하면(리소스팩 등) 채널에 `bedrockManifest` 참조를 둘 수 있다(MANIFEST_V1 §6.4 형식).
 
 ### 7.5 공지 (`notices.json`, `format: "dot.notices"`)
 관리자가 GitHub 저장소나 아무 웹 호스트에 **마크다운 또는 HTML 문서**로 공지를 쓰고, 목록 파일 하나로 묶는다. 런처는 메인 화면 아래에 최신순 카드로 보여 주고, 누르면 서버 배너 위에 본문을 덮어 보여 준다.
@@ -369,6 +407,7 @@ Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에
 - `java-client-manifest.json` — 필수 모드, 처음만 놓는 설정, 선택 쉐이더
 - `distribution.json` — 서버 하나, 채널 두 개, 배너·꾸미기
 - `bedrock-client-manifest.json` — Bedrock 클라이언트용 고해상도 리소스팩
+- `paper-server-manifest.json`·`velocity-server-manifest.json` — Paper 생활 서버 플러그인, Velocity 프록시(Geyser·Floodgate)
 - `notices.json` — 공지 목록 (본문 마크다운·HTML 예시는 `notices/`)
 - `invalid/` — 반드시 거부돼야 하는 예 (검사기 시험용)
 
@@ -412,5 +451,6 @@ Modrinth API v2의 Version 객체는 `environment`(필수 문자열)를 가진�
 | 날짜 | 변경 |
 | --- | --- |
 | 2026-11-28 | 초안 작성: 공통 규칙, 파일 항목, 적용 절차, 세 파일 형식, JSON 스키마·예시·검사기 |
+| 2026-11-28 | C-1 크로스 플레이 `servers[].bedrock`(§7.6), C-2 서버 프로그램 `software`(§5.4), C-3 비밀 파일 금지(§5.3·§5.5) |
 | 2026-11-28 | 공지 `notices.json`(§7.5)과 배포·서버의 `notices` 위치 추가 |
 | 2026-11-28 | 보강: 파일 `meta`(§3.4), Bedrock 클라이언트 명세(§6.4), 서버 `banner`·채널 `serverManifest`·참조 미러 `sources`(§7.2·7.3), `branding`(§7.4), 호스팅 문서 [`HOSTING.md`](HOSTING.md) |
