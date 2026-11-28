@@ -183,6 +183,16 @@ def check_distribution(doc: dict, errors: list[str]) -> None:
         if "defaultChannel" in server and server["defaultChannel"] not in channels:
             errors.append(f"servers[{i}]: defaultChannel '{server['defaultChannel']}' is not a channel")
         refs = [("icon", server.get("icon"))] + [(f"channels[{j}].manifest", c["manifest"]) for j, c in enumerate(server["channels"])]
+        for j, channel in enumerate(server["channels"]):
+            if "serverManifest" in channel:
+                refs.append((f"channels[{j}].serverManifest", channel["serverManifest"]))
+            targets = [t["id"] for t in channel.get("targets", [])]
+            if len(targets) != len(set(targets)):
+                errors.append(f"servers[{i}].channels[{j}].targets: duplicate id")
+            if [t.get("role") for t in channel.get("targets", [])].count("proxy") > 1:
+                errors.append(f"servers[{i}].channels[{j}].targets: more than one proxy")
+            for k, target in enumerate(channel.get("targets", [])):
+                refs.append((f"channels[{j}].targets[{k}].serverManifest", target["serverManifest"]))
         for where, ref in refs:
             if ref:
                 check_url(ref["url"], f"servers[{i}].{where}", errors)

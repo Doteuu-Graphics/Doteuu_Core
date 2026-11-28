@@ -91,7 +91,7 @@ Dot Publisher가 만드는 "내보내기 폴더"이자, 손으로 만들 때도 
 ## 5. 서버 엔진이 찾는 방법 (H-005)
 
 - 1단계(가져오기): 관리자가 엔진 화면에서 `server-<sha256>.json` 파일을 고르거나 **배포 주소(`distribution.json`) + 서버 id**를 넣는다. 엔진이 서버 명세를 찾아 받고 적용한다(MANIFEST_V1 §4·§5).
-- 엔진은 서버 명세 위치를 `distribution.json`의 서버 항목에서 찾는다: 서버 항목의 `serverManifest` 참조(MANIFEST_V1 §7.2, 이번에 추가). 그래서 런처와 엔진이 **같은 배포 폴더 하나**를 본다.
+- 엔진은 서버 명세 위치를 `distribution.json`의 서버 항목에서 찾는다: 서버 항목 채널의 `serverManifest` 참조(MANIFEST_V1 §7.2), 네트워크면 채널 `targets[]`에서 자기 대상 `id`의 `serverManifest`(§7.7). 그래서 런처와 엔진이 **같은 배포 폴더 하나**를 본다.
 
 ## 6. 결정 기록
 

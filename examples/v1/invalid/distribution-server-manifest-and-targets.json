@@ -1,0 +1,97 @@
+{
+  "format": "dot.distribution",
+  "schemaVersion": 1,
+  "id": "dot-network",
+  "name": "도트 네트워크",
+  "updatedAt": "2026-11-29T12:00:00+09:00",
+  "generator": {
+    "name": "Dot Publisher",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "id": "dot-network",
+      "name": "도트 네트워크",
+      "edition": "java",
+      "address": {
+        "host": "play.example.com"
+      },
+      "bedrock": {
+        "address": {
+          "host": "play.example.com",
+          "port": 19132
+        }
+      },
+      "channels": [
+        {
+          "id": "stable",
+          "name": "안정",
+          "manifest": {
+            "url": "client-bbbbbbbbbbbb.json",
+            "size": 4096,
+            "hashes": {
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          },
+          "targets": [
+            {
+              "id": "proxy",
+              "name": "프록시",
+              "role": "proxy",
+              "serverManifest": {
+                "url": "server-proxy-cccccccccccc.json",
+                "size": 2048,
+                "hashes": {
+                  "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                }
+              }
+            },
+            {
+              "id": "lobby",
+              "name": "로비",
+              "role": "backend",
+              "serverManifest": {
+                "url": "server-lobby-dddddddddddd.json",
+                "size": 2048,
+                "hashes": {
+                  "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+                }
+              }
+            },
+            {
+              "id": "life",
+              "name": "생활",
+              "role": "backend",
+              "serverManifest": {
+                "url": "server-life-eeeeeeeeeeee.json",
+                "size": 2048,
+                "hashes": {
+                  "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+                }
+              }
+            },
+            {
+              "id": "wild",
+              "name": "야생",
+              "role": "backend",
+              "serverManifest": {
+                "url": "server-wild-ffffffffffff.json",
+                "size": 2048,
+                "hashes": {
+                  "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                }
+              }
+            }
+          ],
+          "serverManifest": {
+            "url": "server-x-aaaaaaaaaaaa.json",
+            "size": 2048,
+            "hashes": {
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

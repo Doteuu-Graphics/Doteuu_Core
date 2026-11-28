@@ -317,7 +317,7 @@ Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에
 | `icon` | 참조 | | PNG 아이콘, 정사각형 권장 (§7.3) |
 | `notices` | 객체 | | 이 서버의 공지 위치 `{ "url": "…/notices.json" }` (§7.5) |
 | `banner` | 참조 | | 서버 배경 이미지(PNG·JPEG, 16:9 권장, 2MB 이하 권장). 런처 홈의 큰 배경과 서버 카드에 쓴다 |
-| `channels` | 배열 | ✅ | `{ "id": "stable", "name": "안정", "manifest": 참조, "serverManifest": 참조 }`. 1개 이상, `id`는 서버 안에서 고유. `manifest`는 클라이언트 명세(런처), `serverManifest`(선택)는 서버 명세(서버 엔진이 가져올 때, HOSTING H-005) |
+| `channels` | 배열 | ✅ | `{ "id": "stable", "name": "안정", "manifest": 참조, "serverManifest": 참조 }`. 1개 이상, `id`는 서버 안에서 고유. `manifest`는 클라이언트 명세(런처), `serverManifest`(선택)는 서버 명세(서버 엔진이 가져올 때, HOSTING H-005). 네트워크(프록시 + 서버 여럿)는 `serverManifest` 대신 `targets`(§7.7) |
 | `defaultChannel` | 문자열 | | 없으면 첫 채널 |
 
 - 롤백은 채널의 `manifest`를 예전 명세로 다시 가리키는 것이다. 런처는 해시가 바뀌면 다시 맞춘다.
@@ -360,6 +360,29 @@ Velocity + Geyser처럼 Java와 Bedrock이 같은 서버에 들어오는 경우,
 - 런처는 Java 플레이어에게 `address`를, Bedrock 플레이어에게 `bedrock.address`와 접속 가능한 게임 버전 범위(`versions`, Geyser 지원 범위)를 보여 준다. Bedrock 게임 버전이 범위 밖이면 접속 전에 알린다.
 - `versions`의 `min`·`max`는 선택이다. 비교는 점으로 나눈 숫자 단위로 한다(`26.40` < `26.66` < `26.100`).
 - Bedrock 쪽 클라이언트 명세가 필요하면(리소스팩 등) 채널에 `bedrockManifest` 참조를 둘 수 있다(MANIFEST_V1 §6.4 형식).
+
+### 7.7 네트워크 대상 (`channels[].targets`, C-6)
+런처 목록의 서버 하나가 실제로는 프록시와 백엔드 서버 여러 개로 이루어질 때(Velocity + 로비·생활·야생), 채널에 **대상마다 서버 명세**를 하나씩 적는다.
+
+```json
+"channels": [{
+  "id": "stable", "manifest": { … },
+  "targets": [
+    { "id": "proxy", "name": "프록시", "role": "proxy", "serverManifest": { "url": "server-….json", "size": 2048, "hashes": { "sha256": "…" } } },
+    { "id": "lobby", "name": "로비", "role": "backend", "serverManifest": { … } }
+  ]
+}]
+```
+
+| 필드 | 필수 | 설명 |
+| --- | --- | --- |
+| `id` | ✅ | 대상 식별자(채널 안에서 고유). 엔진은 "이 인스턴스 = 이 대상"을 이 값으로 묶는다. 채널이 달라도 같은 서버는 같은 `id`를 쓴다 |
+| `name` | | 사람에게 보일 이름 |
+| `role` | | `proxy` \| `backend`. 프록시는 채널에 하나까지. 모르는 값이면 그 대상만 처리하지 않는다 |
+| `serverManifest` | ✅ | 그 대상의 서버 명세 참조(§7.3) |
+
+- 한 채널에 `serverManifest`와 `targets`를 함께 쓸 수 없다. 단일 서버는 지금처럼 `serverManifest`를 쓴다.
+- 런처는 `targets`를 읽지 않는다(클라이언트 명세는 채널에 하나). 필드 추가라 `schemaVersion` 1을 유지한다(§2.3).
 
 ### 7.5 공지 (`notices.json`, `format: "dot.notices"`)
 관리자가 GitHub 저장소나 아무 웹 호스트에 **마크다운 또는 HTML 문서**로 공지를 쓰고, 목록 파일 하나로 묶는다. 런처는 메인 화면 아래에 최신순 카드로 보여 주고, 누르면 서버 배너 위에 본문을 덮어 보여 준다.
@@ -406,6 +429,7 @@ Velocity + Geyser처럼 Java와 Bedrock이 같은 서버에 들어오는 경우,
 - `java-server-manifest.json` — Fabric 서버 모드
 - `java-client-manifest.json` — 필수 모드, 처음만 놓는 설정, 선택 쉐이더
 - `distribution.json` — 서버 하나, 채널 두 개, 배너·꾸미기
+- `network-distribution.json` — 프록시 + 백엔드 세 개를 채널 `targets`로 적은 네트워크(§7.7)
 - `bedrock-client-manifest.json` — Bedrock 클라이언트용 고해상도 리소스팩
 - `paper-server-manifest.json`·`velocity-server-manifest.json` — Paper 생활 서버 플러그인, Velocity 프록시(Geyser·Floodgate)
 - `notices.json` — 공지 목록 (본문 마크다운·HTML 예시는 `notices/`)
@@ -453,4 +477,5 @@ Modrinth API v2의 Version 객체는 `environment`(필수 문자열)를 가진�
 | 2026-11-28 | 초안 작성: 공통 규칙, 파일 항목, 적용 절차, 세 파일 형식, JSON 스키마·예시·검사기 |
 | 2026-11-28 | C-1 크로스 플레이 `servers[].bedrock`(§7.6), C-2 서버 프로그램 `software`(§5.4), C-3 비밀 파일 금지(§5.3·§5.5) |
 | 2026-11-28 | 공지 `notices.json`(§7.5)과 배포·서버의 `notices` 위치 추가 |
+| 2026-11-29 | C-6 네트워크 대상 `channels[].targets`(§7.7) — Publisher P0 |
 | 2026-11-28 | 보강: 파일 `meta`(§3.4), Bedrock 클라이언트 명세(§6.4), 서버 `banner`·채널 `serverManifest`·참조 미러 `sources`(§7.2·7.3), `branding`(§7.4), 호스팅 문서 [`HOSTING.md`](HOSTING.md) |
