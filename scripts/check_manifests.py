@@ -28,6 +28,7 @@ SCHEMA_BY_FORMAT = {
     "dot.server-manifest": "server-manifest.schema.json",
     "dot.client-manifest": "client-manifest.schema.json",
     "dot.distribution": "distribution.schema.json",
+    "dot.notices": "notices.schema.json",
 }
 
 WINDOWS_RESERVED = re.compile(r"^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$", re.IGNORECASE)
@@ -171,10 +172,19 @@ def check_distribution(doc: dict, errors: list[str]) -> None:
                 check_url(ref["url"], f"servers[{i}].{where}", errors)
 
 
+def check_notices(doc: dict, errors: list[str]) -> None:
+    ids = [item["id"] for item in doc["items"]]
+    if len(ids) != len(set(ids)):
+        errors.append("items: duplicate id")
+    for i, item in enumerate(doc["items"]):
+        check_url(item["body"], f"items[{i}].body", errors)
+
+
 SEMANTIC = {
     "dot.server-manifest": check_server,
     "dot.client-manifest": check_client,
     "dot.distribution": check_distribution,
+    "dot.notices": check_notices,
 }
 
 

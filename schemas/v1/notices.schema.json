@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:doteuu:schema:v1:notices",
+  "title": "dot. notices.json v1",
+  "description": "Server notices shown by Dot Launcher. Normative text: docs/specs/MANIFEST_V1.md section 7.5. Readers skip a broken item instead of the whole file.",
+  "type": "object",
+  "required": [
+    "format",
+    "schemaVersion",
+    "items"
+  ],
+  "properties": {
+    "format": {
+      "const": "dot.notices"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "body"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "body": {
+            "$ref": "urn:doteuu:schema:v1:common#/$defs/url"
+          },
+          "type": {
+            "enum": [
+              "markdown",
+              "html"
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "pinned": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

@@ -104,6 +104,17 @@
           },
           "banner": {
             "$ref": "urn:doteuu:schema:v1:common#/$defs/reference"
+          },
+          "notices": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "$ref": "urn:doteuu:schema:v1:common#/$defs/url"
+              }
+            }
           }
         }
       }
@@ -125,6 +136,17 @@
         "accentColor": {
           "type": "string",
           "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      }
+    },
+    "notices": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "urn:doteuu:schema:v1:common#/$defs/url"
         }
       }
     }

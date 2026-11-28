@@ -75,6 +75,11 @@ Dot Publisher가 만드는 "내보내기 폴더"이자, 손으로 만들 때도 
 | 비개발자, 무료로 쉽게 | **B** — Publisher에서 GitHub 로그인 → "배포" 버튼 |
 | 안정성을 더 원함 | A + B 미러 (`sources` 두 개) |
 
+### 공지 (H-006)
+- 공지(`notices.json`과 마크다운·HTML 본문, MANIFEST_V1 §7.5)는 **배포 폴더와 따로 둘 수 있다.** 자주 바뀌므로 해시로 고정하지 않고, `distribution.json`에는 주소만 적는다.
+- 가장 쉬운 방법은 **GitHub 공개 저장소에 `notices.json`과 `.md` 파일을 두고**, 웹에서 바로 고치는 것이다(웹 편집기로 마크다운 작성 → 저장하면 끝). 런처에는 `https://raw.githubusercontent.com/<계정>/<저장소>/<브랜치>/notices.json` 같은 원본 주소를 적는다. raw 주소의 캐시 시간은 공식 문서에서 확인하지 못했다(바로 반영되지 않을 수 있음).
+- 웹 폴더(방식 A)에 함께 두어도 된다.
+
 ## 4. 런처가 찾는 방법 (H-004)
 
 1. 런처는 관리자가 정한 **`distribution.json` 주소 하나**만 안다: 실행 파일 옆 `launcher.json`의 `{ "distribution": "https://…" }`(또는 빌드 때 넣은 값). Publisher가 설치 파일·압축본에 넣어 준다. 플레이어는 주소를 입력하지 않는다.
@@ -97,6 +102,7 @@ Dot Publisher가 만드는 "내보내기 폴더"이자, 손으로 만들 때도 
 | H-003 | Google Drive·OneDrive 공유 폴더는 다운로드 원본으로 지원하지 않음(키 없이 경로 접근 불가, 비공식 동작 의존) |
 | H-004 | 런처는 관리자가 `launcher.json`으로 정한 `distribution.json` 하나만 따라간다 |
 | H-005 | 서버 엔진도 같은 `distribution.json`에서 서버 명세(`serverManifest`)를 찾는다 |
+| H-006 | 공지는 해시로 고정하지 않는 별도 위치(`notices`)에 두며, GitHub 저장소의 마크다운이 가장 쉬운 방법 |
 
 ## 7. 출처 (2026-11-28)
 - GitHub: About large files (파일 50MiB 경고·100MiB 차단, 브라우저 업로드 25MiB), Adding a file (한 번에 100개), About Git LFS / LFS 요금(무료 월 10GiB 대역폭·저장, 초과 시 차단, Pages에서 LFS 불가), About releases (자산 2GiB 미만·1000개, 총 용량·대역폭 제한 없음), GitHub Pages limits (1GB, 월 100GB 소프트, 시간당 10회 빌드), Acceptable Use Policies §9 과도한 대역폭 — docs.github.com

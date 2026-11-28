@@ -68,6 +68,9 @@
             "url": "https://github.com/example/dot-dist/releases/download/v1/4444444444444444444444444444444444444444444444444444444444444444"
           }
         ]
+      },
+      "notices": {
+        "url": "https://raw.githubusercontent.com/example/dot-notices/main/survival/notices.json"
       }
     }
   ],
@@ -81,5 +84,8 @@
         "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
       }
     }
+  },
+  "notices": {
+    "url": "notices.json"
   }
 }

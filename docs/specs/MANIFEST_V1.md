@@ -281,6 +281,7 @@ Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에
 | 공통 머리 (§2.2) | | ✅ | `format: "dot.distribution"`, `version`은 선택 |
 | `updatedAt` | 문자열 | | RFC 3339 |
 | `branding` | 객체 | | 런처 화면 꾸미기 (§7.4) |
+| `notices` | 객체 | | 모든 서버의 기본 공지 위치 `{ "url": … }` (§7.5). 서버 항목의 `notices`가 우선 |
 | `servers` | 배열 | ✅ | §7.2 |
 
 ### 7.2 서버 항목 (`servers[]`)
@@ -292,6 +293,7 @@ Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에
 | `edition` | `java` \| `bedrock` | ✅ | 런처가 다루지 않는 에디션이면 그 서버를 목록에서 뺀다 |
 | `address` | 객체 | ✅ | `{ "host": "play.example.com", "port": 25565 }`. `port`는 선택(에디션 기본값) |
 | `icon` | 참조 | | PNG 아이콘, 정사각형 권장 (§7.3) |
+| `notices` | 객체 | | 이 서버의 공지 위치 `{ "url": "…/notices.json" }` (§7.5) |
 | `banner` | 참조 | | 서버 배경 이미지(PNG·JPEG, 16:9 권장, 2MB 이하 권장). 런처 홈의 큰 배경과 서버 카드에 쓴다 |
 | `channels` | 배열 | ✅ | `{ "id": "stable", "name": "안정", "manifest": 참조, "serverManifest": 참조 }`. 1개 이상, `id`는 서버 안에서 고유. `manifest`는 클라이언트 명세(런처), `serverManifest`(선택)는 서버 명세(서버 엔진이 가져올 때, HOSTING H-005) |
 | `defaultChannel` | 문자열 | | 없으면 첫 채널 |
@@ -321,6 +323,44 @@ Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에
 | `background` | 참조 | 서버에 배너가 없을 때 쓸 기본 배경 |
 | `accentColor` | 문자열 | 강조색 `#RRGGBB`. 런처는 읽기 쉬운 대비가 안 나오면 무시한다 |
 
+### 7.5 공지 (`notices.json`, `format: "dot.notices"`)
+관리자가 GitHub 저장소나 아무 웹 호스트에 **마크다운 또는 HTML 문서**로 공지를 쓰고, 목록 파일 하나로 묶는다. 런처는 메인 화면 아래에 최신순 카드로 보여 주고, 누르면 서버 배너 위에 본문을 덮어 보여 준다.
+
+- 공지는 자주 바뀌므로 **해시로 고정하지 않는다**. `distribution.json`에는 `{ "url": … }`만 적는다(참조 객체가 아님). 런처는 켤 때·서버를 바꿀 때 다시 받고, 실패하면 마지막으로 받은 목록을 쓴다.
+- 주소 규칙은 §2.8과 같다(https 또는 상대 주소, `..` 금지). 상대 주소는 `notices.json` 위치 기준이다.
+
+```json
+{
+  "format": "dot.notices",
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "2026-11-28-update",
+      "title": "1.4.0 업데이트 안내",
+      "publishedAt": "2026-11-28T12:00:00+09:00",
+      "summary": "새 모드 3개와 쉐이더 선택 설치",
+      "body": "2026-11-28-update.md",
+      "pinned": false
+    }
+  ]
+}
+```
+
+| 필드 | 필수 | 설명 |
+| --- | --- | --- |
+| `id` | ✅ | 목록 안에서 고유한 문자열 |
+| `title` | ✅ | 카드에 보일 제목(1~100자) |
+| `body` | ✅ | 본문 주소. `.md`면 마크다운, `.html`·`.htm`이면 HTML(아니면 `type`으로 지정) |
+| `type` | | `markdown` \| `html`. 모르는 값이면 그 공지만 건너뛴다 |
+| `publishedAt` | | `YYYY-MM-DD` 또는 RFC 3339. 최신순 정렬에 쓴다 |
+| `summary` | | 카드에 보일 한 줄 요약 |
+| `pinned` | | `true`면 맨 앞에 고정 |
+
+- 잘못된 항목은 목록 전체를 버리지 않고 **그 항목만 건너뛴다**(공지는 꾸미기 정보).
+- 런처가 보여 주는 개수는 최근 50개까지.
+- 본문 렌더링(런처): 제목 1~3단계, 문단, **굵게**·*기울임*·`코드`, 링크, 목록, 인용, 코드 블록, 구분선, 이미지, **유튜브**(링크만 있는 문단·`<iframe>`의 유튜브 주소 → 썸네일, 누르면 브라우저에서 재생). HTML은 이 범위로 줄여 읽고 `script`·`style`·이벤트 속성은 버린다. 링크는 https만, 사용자가 누를 때만 브라우저로 연다.
+- 크기 한도(런처): 목록 1MiB, 본문 1MiB, 공지 이미지 하나 8MiB.
+
 ## 8. 예시
 
 [`examples/v1/`](../../examples/v1/)에 있다. 해시는 형식만 맞춘 가짜 값이다.
@@ -329,6 +369,7 @@ Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에
 - `java-client-manifest.json` — 필수 모드, 처음만 놓는 설정, 선택 쉐이더
 - `distribution.json` — 서버 하나, 채널 두 개, 배너·꾸미기
 - `bedrock-client-manifest.json` — Bedrock 클라이언트용 고해상도 리소스팩
+- `notices.json` — 공지 목록 (본문 마크다운·HTML 예시는 `notices/`)
 - `invalid/` — 반드시 거부돼야 하는 예 (검사기 시험용)
 
 검사: `python -I scripts/check_manifests.py` (Python 3.10+, `jsonschema` 4.18+). JSON 스키마로 못 잡는 규칙(대소문자 중복, 예약 이름, 예약·보호 경로, 참조)까지 검사한다. `dot-manifest` 크레이트가 생기면 같은 예시로 시험하고 이 스크립트는 걸음마용으로 남긴다.
@@ -371,4 +412,5 @@ Modrinth API v2의 Version 객체는 `environment`(필수 문자열)를 가진�
 | 날짜 | 변경 |
 | --- | --- |
 | 2026-11-28 | 초안 작성: 공통 규칙, 파일 항목, 적용 절차, 세 파일 형식, JSON 스키마·예시·검사기 |
+| 2026-11-28 | 공지 `notices.json`(§7.5)과 배포·서버의 `notices` 위치 추가 |
 | 2026-11-28 | 보강: 파일 `meta`(§3.4), Bedrock 클라이언트 명세(§6.4), 서버 `banner`·채널 `serverManifest`·참조 미러 `sources`(§7.2·7.3), `branding`(§7.4), 호스팅 문서 [`HOSTING.md`](HOSTING.md) |
