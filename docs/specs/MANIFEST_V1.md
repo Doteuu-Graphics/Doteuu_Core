@@ -1,7 +1,7 @@
 # 배포 명세 v1 (초안)
 
 > 문서 종류: 파일 계약 명세 · 상태: **초안** (태그 전, 바뀔 수 있음) · 최종 수정: 2026-11-28
-> 생태계 기준: [`ECOSYSTEM.md`](../ECOSYSTEM.md) §5 · 스키마: [`schemas/v1/`](../../schemas/v1/) · 예시: [`examples/v1/`](../../examples/v1/)
+> 생태계 기준: [`ECOSYSTEM.md`](../ECOSYSTEM.md) §5 · 호스팅·배포 폴더: [`HOSTING.md`](HOSTING.md) · 스키마: [`schemas/v1/`](../../schemas/v1/) · 예시: [`examples/v1/`](../../examples/v1/)
 > 외부 사실 확인(2026-11-28): Modrinth 모드팩 형식(`.mrpack`)·API v2 Version·Project 객체, Microsoft Learn의 팩 `manifest.json`·BDS 시작하기·`server.properties` 문서. 출처는 §10.
 
 이 문서는 dot. 생태계의 세 가지 공개 파일 계약을 정한다.
@@ -117,6 +117,7 @@ Modrinth `.mrpack`의 경로 규칙(`..` 금지, 드라이브·`/`·`\`로 시�
 | `group` | 문자열 | | | 선택 설치 묶음 id. **클라이언트 명세만** (§6.2) |
 | `unpackedSize` | 정수 | | | `archive`를 푼 전체 크기. 있으면 넘을 때 거부 |
 | `origin` | 객체 | | | 출처 정보, 적용에 쓰지 않음 (§3.3) |
+| `meta` | 객체 | | | 화면 표시용 정보, 적용에 쓰지 않음 (§3.4) |
 
 ### 3.1 동기화 정책 (`sync`)
 | 값 | 뜻 | 예 |
@@ -141,6 +142,14 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 "origin": { "provider": "modrinth", "projectId": "AANobbMI", "versionId": "u1OEbNKx" }
 ```
 `provider` 값: `modrinth`, `curseforge`, `url`, `local` (모르는 값은 무시 — 이 필드는 §2.3의 열거값 규칙에서 뺀다).
+
+### 3.4 화면 표시 정보 (`meta`)
+런처가 "이 서버의 모드 목록"을 보여 줄 때 쓴다. 적용에는 쓰지 않는다. 모든 필드 선택.
+```json
+"meta": { "name": "Sodium", "version": "0.6.0", "description": "렌더링 최적화", "url": "https://modrinth.com/mod/sodium" }
+```
+- `name`(1~100자), `version`(1~64자), `description`(1000자 이하), `url`(https 주소, 런처는 사용자가 누를 때만 브라우저로 연다).
+- 배포 폴더의 `objects/`는 해시 이름이라(HOSTING H-001), 사람이 볼 이름은 `meta.name`이 대신한다.
 
 ## 4. 적용 절차 (읽는 쪽 공통)
 
@@ -216,15 +225,16 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 
 ## 6. `client-manifest.json`
 
-기준 폴더: **게임 폴더**(인스턴스의 `.minecraft`에 해당하는 폴더). v1은 Java만 다룬다(런처는 Java부터, ECOSYSTEM §6).
+기준 폴더: Java는 **게임 폴더**(런처가 서버마다 관리하는 `.minecraft`에 해당하는 폴더), Bedrock은 **게임 사용자 데이터의 `com.mojang` 폴더**(§6.4).
 
 ### 6.1 필드
 | 필드 | 형식 | 필수 | 설명 |
 | --- | --- | --- | --- |
 | 공통 머리 (§2.2) | | ✅ | `format: "dot.client-manifest"` |
-| `minecraft` | 객체 | ✅ | `{ "edition": "java", "version": "1.21.1" }` |
-| `loader` | 객체 | | §5.1과 같음 |
-| `java` | 객체 | | `{ "majorVersion": 21 }` — 권장 Java. 없으면 런처가 공식 버전 정보로 정한다 |
+| `minecraft` | 객체 | ✅ | `{ "edition": "java" \| "bedrock", "version": "1.21.1" }`. Bedrock은 서버와 맞아야 하는 클라이언트 버전 |
+| `loader` | 객체 | | §5.1과 같음. Java만 |
+| `java` | 객체 | | `{ "majorVersion": 21 }` — 권장 Java. 없으면 런처가 공식 버전 정보로 정한다. Java만 |
+| `bedrock` | 객체 | | Bedrock만 (§6.4) |
 | `files` | 배열 | ✅ | 파일 항목 (§3) |
 | `optionalGroups` | 배열 | | 선택 설치 묶음 (§6.2) |
 | `managedDirectories` | 경로 배열 | | §4.3 (보통 `mods`) |
@@ -245,6 +255,22 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 
 `resourcepacks`·`shaderpacks`에는 명세 파일을 둘 수 있다. 플레이어가 직접 넣은 파일은 그 폴더가 `managedDirectories`에 없는 한 건드리지 않는다(§4.3).
 
+### 6.4 Bedrock 클라이언트 (`minecraft.edition: "bedrock"`)
+Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에 보낸다**(ECOSYSTEM §6). 클라이언트 명세는 그 밖에 플레이어 쪽에 깔 것을 정한다: 서버가 보내지 않는 리소스팩(예: 고해상도·PBR 팩)과 필요한 게임 버전.
+
+- 기준 폴더는 게임 사용자 데이터의 `com.mojang`이다. Windows GDK판은 `%APPDATA%\Minecraft Bedrock\Users\Shared\games\com.mojang`(Microsoft Learn "GDK Migration", 2026-11-28 확인). 런처가 실제 위치를 찾는다.
+- `files`는 **`resource_packs/` 아래에만** 둘 수 있고, 팩은 `type: "archive"`로 푼다. 그 밖의 경로(월드 `minecraftWorlds/`, 설정 `minecraftpe/` 등)는 거부한다.
+- `loader`·`java`는 쓸 수 없다. `optionalGroups`는 쓸 수 있다(예: "PBR 팩" 선택).
+- `bedrock.packs`는 서버 명세 §5.2와 같은 모양이되 `type`은 `resource`만. `activate: true`(기본)면 런처가 그 팩을 **전역 리소스팩으로 켠다**. 켜는 파일 형식(`global_resource_packs.json`)은 L4 착수 때 실제 게임으로 확인한다.
+- `minecraft.version`이 설치된 게임과 다르면 런처는 접속 전에 알린다(Bedrock은 서버와 버전이 맞아야 접속된다).
+- 비공식 모드·쉐이더(실험 기능, 런처 D-L2)는 v1에 넣지 않는다. 필드 이름 `bedrock.experimental`을 예약한다.
+
+```json
+"bedrock": {
+  "packs": [ { "type": "resource", "uuid": "…", "path": "resource_packs/dot_village_hd", "activate": true } ]
+}
+```
+
 ## 7. `distribution.json`
 
 런처가 구독하는 목록. 서버마다 채널(Stable·Beta 등)과 그 채널의 클라이언트 명세 위치를 적는다.
@@ -254,6 +280,7 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 | --- | --- | --- | --- |
 | 공통 머리 (§2.2) | | ✅ | `format: "dot.distribution"`, `version`은 선택 |
 | `updatedAt` | 문자열 | | RFC 3339 |
+| `branding` | 객체 | | 런처 화면 꾸미기 (§7.4) |
 | `servers` | 배열 | ✅ | §7.2 |
 
 ### 7.2 서버 항목 (`servers[]`)
@@ -264,8 +291,9 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 | `description` | 문자열 | | |
 | `edition` | `java` \| `bedrock` | ✅ | 런처가 다루지 않는 에디션이면 그 서버를 목록에서 뺀다 |
 | `address` | 객체 | ✅ | `{ "host": "play.example.com", "port": 25565 }`. `port`는 선택(에디션 기본값) |
-| `icon` | 참조 | | PNG 아이콘 (§7.3) |
-| `channels` | 배열 | ✅ | `{ "id": "stable", "name": "안정", "manifest": 참조 }`. 1개 이상, `id`는 서버 안에서 고유 |
+| `icon` | 참조 | | PNG 아이콘, 정사각형 권장 (§7.3) |
+| `banner` | 참조 | | 서버 배경 이미지(PNG·JPEG, 16:9 권장, 2MB 이하 권장). 런처 홈의 큰 배경과 서버 카드에 쓴다 |
+| `channels` | 배열 | ✅ | `{ "id": "stable", "name": "안정", "manifest": 참조, "serverManifest": 참조 }`. 1개 이상, `id`는 서버 안에서 고유. `manifest`는 클라이언트 명세(런처), `serverManifest`(선택)는 서버 명세(서버 엔진이 가져올 때, HOSTING H-005) |
 | `defaultChannel` | 문자열 | | 없으면 첫 채널 |
 
 - 롤백은 채널의 `manifest`를 예전 명세로 다시 가리키는 것이다. 런처는 해시가 바뀌면 다시 맞춘다.
@@ -281,6 +309,17 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 ```
 - `url` 규칙은 §2.8과 같다(상대 주소는 `distribution.json` 위치 기준).
 - 해시가 있으므로, `distribution.json`을 믿을 수 있으면 그 아래 명세와 파일도 모두 검증된다. `distribution.json` 자체의 신뢰(서명)는 2단계 이후(§2.3 `signatures`).
+- 여러 주소(미러)를 줄 때는 `url`과 함께 `sources: [{ "url": … }]`를 더 쓸 수 있다(HOSTING §3). `url`을 먼저 시도한다.
+
+### 7.4 꾸미기 (`branding`)
+관리자가 런처를 자기 서버에 맞게 꾸민다. 모두 선택.
+
+| 필드 | 형식 | 설명 |
+| --- | --- | --- |
+| `name` | 문자열 | 런처 위쪽에 보일 이름(없으면 배포의 `name`) |
+| `logo` | 참조 | 로고 이미지(PNG, 가로형) |
+| `background` | 참조 | 서버에 배너가 없을 때 쓸 기본 배경 |
+| `accentColor` | 문자열 | 강조색 `#RRGGBB`. 런처는 읽기 쉬운 대비가 안 나오면 무시한다 |
 
 ## 8. 예시
 
@@ -288,7 +327,8 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 - `bedrock-server-manifest.json` — 팩 두 개를 넣는 Bedrock 서버
 - `java-server-manifest.json` — Fabric 서버 모드
 - `java-client-manifest.json` — 필수 모드, 처음만 놓는 설정, 선택 쉐이더
-- `distribution.json` — 서버 하나, 채널 두 개
+- `distribution.json` — 서버 하나, 채널 두 개, 배너·꾸미기
+- `bedrock-client-manifest.json` — Bedrock 클라이언트용 고해상도 리소스팩
 - `invalid/` — 반드시 거부돼야 하는 예 (검사기 시험용)
 
 검사: `python -I scripts/check_manifests.py` (Python 3.10+, `jsonschema` 4.18+). JSON 스키마로 못 잡는 규칙(대소문자 중복, 예약 이름, 예약·보호 경로, 참조)까지 검사한다. `dot-manifest` 크레이트가 생기면 같은 예시로 시험하고 이 스크립트는 걸음마용으로 남긴다.
@@ -302,7 +342,7 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 | 증분·조각 전송 | `dot-transfer`를 만들 때 |
 | 서버 설정(`server.properties`) 배포 | 엔진이 관리하는 값(포트·공개)과 충돌한다. 필요하면 허용할 키 목록을 정해 따로 더한다 |
 | 실행 인자(JVM 메모리 등) | 런처 기능을 정할 때 |
-| Bedrock 클라이언트 명세 | BDS가 팩을 접속한 클라이언트에 보낸다(ECOSYSTEM §6 — Microsoft 문서에서는 `texturepack-required` 설명 "클라이언트가 그 팩을 쓰게 강제"까지만 확인) |
+| Bedrock 비공식 모드·쉐이더 | 런처 실험 기능(D-L2). `bedrock.experimental` 예약 |
 
 ### 9.1 Publisher 메모 — Modrinth `environment`를 두 명세로 나누기
 Modrinth API v2의 Version 객체는 `environment`(필수 문자열)를 가진다. Project의 `client_side`·`server_side`는 "Deprecated - use `environment` instead"로 표시돼 있다(2026-11-28 확인). 아래 표는 값 이름으로 짐작한 기본 분류이고, 각 값의 정확한 뜻(Modrinth 블로그)은 Publisher를 구현할 때 확인한다.
@@ -331,3 +371,4 @@ Modrinth API v2의 Version 객체는 `environment`(필수 문자열)를 가진�
 | 날짜 | 변경 |
 | --- | --- |
 | 2026-11-28 | 초안 작성: 공통 규칙, 파일 항목, 적용 절차, 세 파일 형식, JSON 스키마·예시·검사기 |
+| 2026-11-28 | 보강: 파일 `meta`(§3.4), Bedrock 클라이언트 명세(§6.4), 서버 `banner`·채널 `serverManifest`·참조 미러 `sources`(§7.2·7.3), `branding`(§7.4), 호스팅 문서 [`HOSTING.md`](HOSTING.md) |

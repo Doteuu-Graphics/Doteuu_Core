@@ -1,0 +1,74 @@
+{
+  "format": "dot.client-manifest",
+  "schemaVersion": 1,
+  "id": "dot-village",
+  "name": "도트 마을",
+  "version": "2026.11.28-1",
+  "generator": {
+    "name": "hand-written"
+  },
+  "minecraft": {
+    "edition": "bedrock",
+    "version": "1.26.66.1"
+  },
+  "optionalGroups": [
+    {
+      "id": "hd",
+      "name": "고해상도 텍스처",
+      "description": "그래픽 사양이 높은 PC 권장",
+      "default": false
+    }
+  ],
+  "files": [
+    {
+      "path": "resource_packs/dot_village_hd",
+      "type": "archive",
+      "size": 52428800,
+      "unpackedSize": 104857600,
+      "group": "hd",
+      "hashes": {
+        "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "sources": [
+        {
+          "url": "objects/66/6666666666666666666666666666666666666666666666666666666666666666"
+        }
+      ],
+      "meta": {
+        "name": "도트 마을 HD",
+        "version": "1.0.0",
+        "description": "마을 전용 고해상도 리소스팩"
+      }
+    },
+    {
+      "path": "minecraftpe/options.txt",
+      "type": "file",
+      "size": 52428800,
+      "unpackedSize": 104857600,
+      "hashes": {
+        "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "sources": [
+        {
+          "url": "objects/66/6666666666666666666666666666666666666666666666666666666666666666"
+        }
+      ],
+      "meta": {
+        "name": "도트 마을 HD",
+        "version": "1.0.0",
+        "description": "마을 전용 고해상도 리소스팩"
+      }
+    }
+  ],
+  "bedrock": {
+    "packs": [
+      {
+        "type": "resource",
+        "uuid": "2c4e6a80-1b3d-4f5a-8c7e-9d0b1a2c3e4f",
+        "version": "1.0.0",
+        "path": "resource_packs/dot_village_hd"
+      }
+    ]
+  },
+  "x-expect": "reject: Bedrock client files only under resource_packs/ (6.4)"
+}

@@ -2,43 +2,170 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:doteuu:schema:v1:client-manifest",
   "title": "dot. client-manifest.json v1",
-  "description": "Files to place in a Java game (instance) folder. Read by Dot Launcher. Normative text: docs/specs/MANIFEST_V1.md section 6.",
-  "allOf": [{ "$ref": "urn:doteuu:schema:v1:common#/$defs/header" }],
+  "description": "Files to place in a game folder (Java) or in the Bedrock com.mojang folder. Read by Dot Launcher. Normative text: docs/specs/MANIFEST_V1.md section 6.",
+  "allOf": [
+    {
+      "$ref": "urn:doteuu:schema:v1:common#/$defs/header"
+    }
+  ],
   "type": "object",
-  "required": ["format", "version", "minecraft", "files"],
+  "required": [
+    "format",
+    "version",
+    "minecraft",
+    "files"
+  ],
   "properties": {
-    "format": { "const": "dot.client-manifest" },
+    "format": {
+      "const": "dot.client-manifest"
+    },
     "minecraft": {
       "type": "object",
-      "required": ["edition", "version"],
+      "required": [
+        "edition",
+        "version"
+      ],
       "properties": {
-        "edition": { "const": "java" },
-        "version": { "$ref": "urn:doteuu:schema:v1:common#/$defs/gameVersion" }
+        "edition": {
+          "enum": [
+            "java",
+            "bedrock"
+          ]
+        },
+        "version": {
+          "$ref": "urn:doteuu:schema:v1:common#/$defs/gameVersion"
+        }
       }
     },
-    "loader": { "$ref": "urn:doteuu:schema:v1:common#/$defs/loader" },
+    "loader": {
+      "$ref": "urn:doteuu:schema:v1:common#/$defs/loader"
+    },
     "java": {
       "type": "object",
-      "properties": { "majorVersion": { "type": "integer", "minimum": 8, "maximum": 99 } }
+      "properties": {
+        "majorVersion": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 99
+        }
+      }
     },
     "files": {
       "type": "array",
-      "items": { "$ref": "urn:doteuu:schema:v1:common#/$defs/fileEntry" }
+      "items": {
+        "$ref": "urn:doteuu:schema:v1:common#/$defs/fileEntry"
+      }
     },
     "optionalGroups": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "properties": {
-          "id": { "$ref": "urn:doteuu:schema:v1:common#/$defs/id" },
-          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
-          "description": { "type": "string", "maxLength": 1000 },
-          "default": { "type": "boolean", "default": false }
+          "id": {
+            "$ref": "urn:doteuu:schema:v1:common#/$defs/id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "default": {
+            "type": "boolean",
+            "default": false
+          }
         }
       }
     },
-    "managedDirectories": { "$ref": "urn:doteuu:schema:v1:common#/$defs/pathList" },
-    "protectedPaths": { "$ref": "urn:doteuu:schema:v1:common#/$defs/patternList" }
+    "managedDirectories": {
+      "$ref": "urn:doteuu:schema:v1:common#/$defs/pathList"
+    },
+    "protectedPaths": {
+      "$ref": "urn:doteuu:schema:v1:common#/$defs/patternList"
+    },
+    "bedrock": {
+      "type": "object",
+      "properties": {
+        "packs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "uuid",
+              "path"
+            ],
+            "properties": {
+              "type": {
+                "const": "resource"
+              },
+              "uuid": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "path": {
+                "$ref": "urn:doteuu:schema:v1:common#/$defs/path"
+              },
+              "activate": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "minecraft"
+    ],
+    "properties": {
+      "minecraft": {
+        "required": [
+          "edition"
+        ],
+        "properties": {
+          "edition": {
+            "const": "bedrock"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "loader"
+          ]
+        },
+        {
+          "required": [
+            "java"
+          ]
+        }
+      ]
+    }
+  },
+  "else": {
+    "not": {
+      "required": [
+        "bedrock"
+      ]
+    }
   }
 }

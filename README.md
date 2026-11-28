@@ -5,6 +5,7 @@
 - [`docs/ECOSYSTEM.md`](docs/ECOSYSTEM.md) — 세 제품의 원칙, 책임, 연동 계약(단일 기준)
 - `crates/` — 공통 크레이트 (예정: `dot-manifest`, `dot-storage`, `dot-crypto`, `dot-minecraft`)
 - [`docs/specs/MANIFEST_V1.md`](docs/specs/MANIFEST_V1.md) — 배포 명세 v1 초안 (`server-manifest`·`client-manifest`·`distribution`)
+- [`docs/specs/HOSTING.md`](docs/specs/HOSTING.md) — 배포 폴더 구조와 호스팅 방식(웹 폴더·GitHub·공유 링크)
 - [`schemas/v1/`](schemas/v1/) — 배포 명세 JSON 스키마 (Draft 2020-12), [`examples/v1/`](examples/v1/) — 예시와 반드시 거부돼야 하는 예
 - `scripts/check_manifests.py` — 예시 검사: `python -I scripts/check_manifests.py` (`jsonschema` 4.18+)
 

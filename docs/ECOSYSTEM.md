@@ -49,6 +49,7 @@
 ## 5. 파일 계약 (초안, Core에서 확정)
 
 > 상세 명세: [`specs/MANIFEST_V1.md`](specs/MANIFEST_V1.md) (v1 초안, 2026-11-28) · 스키마 `schemas/v1/` · 예시 `examples/v1/`
+> 배포 폴더·호스팅: [`specs/HOSTING.md`](specs/HOSTING.md) (v1 초안, 2026-11-28)
 
 | 파일 | 만드는 쪽 | 읽는 쪽 | 내용 |
 | --- | --- | --- | --- |
@@ -112,3 +113,5 @@ doteuu/                  ← 작업 공간 폴더 (저장소 아님)
 | E-006 | 2026-11-28 | 서버 프로그램·모드 로더·Java·게임 본체는 명세로 나르지 않는다. 명세는 `minecraft.version`·`loader`로 원하는 것만 적고 읽는 쪽이 공식 출처에서 받는다. 월드·권한·`server.properties`·`eula.txt`는 예약 경로 (MANIFEST_V1 §1, §5.3) |
 | E-007 | 2026-11-28 | `dot-project.json`은 Publisher 내부 형식으로 두고 v1 공개 계약에서 뺀다. 공개 계약은 `server-manifest`·`client-manifest`·`distribution` 세 개 (MANIFEST_V1 §9) |
 | E-008 | 2026-11-28 | 모르는 필드는 무시하고(`x-` 접두사는 도구 전용), 모르는 열거값은 그 항목을 처리하지 않는다(명세는 전체 거부, 배포 목록은 그 서버만 뺌). 그래서 열거값 추가는 `schemaVersion`을 올리지 않는다 (MANIFEST_V1 §2.3) |
+| E-009 | 2026-11-28 | 배포 폴더는 `distribution.json`만 바뀌고 명세·객체는 내용 해시 이름(불변). 호스팅은 웹 폴더(상대 주소)·GitHub 저장소+Releases(Publisher가 GitHub 로그인만으로 자동)·파일별 공유 링크(미러). Google Drive·OneDrive 공유 폴더는 키 없이 경로 접근이 안 돼 다운로드 원본으로 쓰지 않음 (HOSTING H-001~H-005) |
+| E-010 | 2026-11-28 | 클라이언트 명세에 Bedrock 추가(`resource_packs/`만, 행동 팩은 서버가 보냄), 파일 `meta`, 서버 `banner`, 채널 `serverManifest`, `branding` 추가 — 하위 호환이라 `schemaVersion` 1 유지 (MANIFEST_V1 §3.4·§6.4·§7) |

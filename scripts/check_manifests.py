@@ -144,6 +144,15 @@ def check_client(doc: dict, errors: list[str]) -> None:
     for i, entry in enumerate(doc.get("files", [])):
         if "group" in entry and entry["group"] not in groups:
             errors.append(f"files[{i}]: unknown group '{entry['group']}'")
+    if doc["minecraft"]["edition"] == "bedrock":
+        # MANIFEST_V1 6.4: Bedrock client files go under resource_packs/ only.
+        for path in paths:
+            if not path.lower().startswith("resource_packs/"):
+                errors.append(f"files: '{path}' is outside resource_packs/ (Bedrock client)")
+        archives = {e["path"].lower() for e in doc.get("files", []) if e.get("type") == "archive"}
+        for i, pack in enumerate(doc.get("bedrock", {}).get("packs", [])):
+            if pack["path"].lower() not in archives:
+                errors.append(f"bedrock.packs[{i}]: no archive entry at '{pack['path']}'")
 
 
 def check_distribution(doc: dict, errors: list[str]) -> None:
