@@ -84,7 +84,27 @@
             }
           ]
         }
-      ]
+      ],
+      "icon": {
+        "url": "objects/ab/abababababababababababababababababababababababababababababababab",
+        "size": 9120,
+        "hashes": {
+          "sha256": "abababababababababababababababababababababababababababababababab"
+        }
+      },
+      "banners": [
+        {
+          "url": "objects/ab/abababababababababababababababababababababababababababababababab",
+          "size": 182334,
+          "hashes": {
+            "sha256": "abababababababababababababababababababababababababababababababab"
+          }
+        },
+        {
+          "url": "https://images.example.com/lobby.jpg"
+        }
+      ],
+      "slideSeconds": 8
     }
   ]
 }

@@ -117,5 +117,6 @@ doteuu/                  ← 작업 공간 폴더 (저장소 아님)
 | E-009 | 2026-11-28 | 배포 폴더는 `distribution.json`만 바뀌고 명세·객체는 내용 해시 이름(불변). 호스팅은 웹 폴더(상대 주소)·GitHub 저장소+Releases(Publisher가 GitHub 로그인만으로 자동)·파일별 공유 링크(미러). Google Drive·OneDrive 공유 폴더는 키 없이 경로 접근이 안 돼 다운로드 원본으로 쓰지 않음 (HOSTING H-001~H-005) |
 | E-010 | 2026-11-28 | 클라이언트 명세에 Bedrock 추가(`resource_packs/`만, 행동 팩은 서버가 보냄), 파일 `meta`, 서버 `banner`, 채널 `serverManifest`, `branding` 추가 — 하위 호환이라 `schemaVersion` 1 유지 (MANIFEST_V1 §3.4·§6.4·§7) |
 | E-011 | 2026-11-28 | C-1 크로스 플레이 서버 항목(`servers[].bedrock`: Bedrock 주소·지원 버전), C-2 서버 프로그램 `software`(vanilla·paper·purpur·velocity·fabric), C-3 비밀 파일(프록시 비밀값·Floodgate `key.pem`·인증서·`.env`)은 명세로 나르지 않고 엔진이 만들어 보관 (MANIFEST_V1 §5.3~§5.5·§7.6) |
+| E-014 | 2026-11-29 | C-7 꾸미기 이미지(서버 아이콘·배경 슬라이드)는 배포 폴더의 해시 고정 참조나 해시 없는 링크(이미지 호스팅 등) 둘 다 쓸 수 있다. 링크는 꾸미기에만 (MANIFEST_V1 §7.8) |
 | E-013 | 2026-11-29 | 세 제품 모두 공식 릴리스를 고치지 않고 쓸 수 있게 한다. 런처는 관리자가 주소를 정하지 않았으면 플레이어가 설정에 서버 목록 주소를 넣고(런처 D-L13), 꾸미기는 `branding`, 고쳐 빌드할 곳은 한 파일 + `.env` (원칙 §3-6) |
 | E-012 | 2026-11-29 | C-6 네트워크 대상: 채널 `targets[]`(`id`·`name`·`role`·`serverManifest`)로 프록시·백엔드마다 서버 명세를 하나씩 적는다. `serverManifest`와 함께 쓰지 않음, 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §7.7) |

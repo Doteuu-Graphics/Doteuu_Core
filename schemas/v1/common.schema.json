@@ -282,6 +282,35 @@
           "pattern": "^https://[^\\s]+$"
         }
       }
+    },
+    "image": {
+      "description": "Decoration image (MANIFEST_V1 7.8, C-7): a reference with size and hashes, or a plain link {url} whose content may change.",
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "hashes": {
+          "$ref": "#/$defs/hashes"
+        },
+        "sources": {
+          "$ref": "#/$defs/sources"
+        }
+      },
+      "dependentRequired": {
+        "hashes": [
+          "size"
+        ],
+        "size": [
+          "hashes"
+        ]
+      }
     }
   }
 }

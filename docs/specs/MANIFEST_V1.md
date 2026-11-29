@@ -314,9 +314,11 @@ Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에
 | `edition` | `java` \| `bedrock` | ✅ | 런처가 다루지 않는 에디션이면 그 서버를 목록에서 뺀다 |
 | `bedrock` | 객체 | | **크로스 플레이**(C-1): Java 서버에 Bedrock으로도 들어올 수 있을 때. `{ "address": { "host": …, "port": 19132 }, "versions": { "min": "26.40", "max": "26.66" } }` (§7.6) |
 | `address` | 객체 | ✅ | `{ "host": "play.example.com", "port": 25565 }`. `port`는 선택(에디션 기본값) |
-| `icon` | 참조 | | PNG 아이콘, 정사각형 권장 (§7.3) |
+| `icon` | 이미지 | | 서버 아이콘(PNG·JPEG·WebP, 정사각형 권장). 참조 또는 링크 (§7.8) |
 | `notices` | 객체 | | 이 서버의 공지 위치 `{ "url": "…/notices.json" }` (§7.5) |
-| `banner` | 참조 | | 서버 배경 이미지(PNG·JPEG, 16:9 권장, 2MB 이하 권장). 런처 홈의 큰 배경과 서버 카드에 쓴다 |
+| `banner` | 이미지 | | 서버 배경 이미지(PNG·JPEG·WebP, 16:9 권장, 2MB 이하 권장). 런처 홈의 큰 배경. `banners`가 있으면 그 앞에 붙는 첫 장으로 본다 (§7.8) |
+| `banners` | 이미지 배열 | | 배경 슬라이드(20장까지). 런처는 차례로 넘겨 보여 준다 (§7.8, C-7) |
+| `slideSeconds` | 정수 | | 슬라이드 한 장을 보여 주는 시간(3~600초, 기본 8) |
 | `channels` | 배열 | ✅ | `{ "id": "stable", "name": "안정", "manifest": 참조, "serverManifest": 참조 }`. 1개 이상, `id`는 서버 안에서 고유. `manifest`는 클라이언트 명세(런처), `serverManifest`(선택)는 서버 명세(서버 엔진이 가져올 때, HOSTING H-005). 네트워크(프록시 + 서버 여럿)는 `serverManifest` 대신 `targets`(§7.7) |
 | `defaultChannel` | 문자열 | | 없으면 첫 채널 |
 
@@ -383,6 +385,28 @@ Velocity + Geyser처럼 Java와 Bedrock이 같은 서버에 들어오는 경우,
 
 - 한 채널에 `serverManifest`와 `targets`를 함께 쓸 수 없다. 단일 서버는 지금처럼 `serverManifest`를 쓴다.
 - 런처는 `targets`를 읽지 않는다(클라이언트 명세는 채널에 하나). 필드 추가라 `schemaVersion` 1을 유지한다(§2.3).
+
+### 7.8 꾸미기 이미지 (`icon`·`banner`·`banners`, C-7)
+꾸미기 이미지는 두 가지로 적을 수 있다.
+
+```json
+"icon": { "url": "objects/ab/ab12….png", "size": 9120, "hashes": { "sha256": "…" } },
+"banners": [
+  { "url": "objects/cd/cd34…", "size": 182334, "hashes": { "sha256": "…" } },
+  { "url": "https://i.imgur.com/AbCdEf1.jpg" }
+],
+"slideSeconds": 8
+```
+
+| 모양 | 뜻 | 읽는 쪽 |
+| --- | --- | --- |
+| **참조** (`url`·`size`·`hashes`) | 배포 폴더에 함께 올린 이미지. 내용이 고정된다 | 크기·해시를 확인하고 해시로 캐시한다 |
+| **링크** (`url`만) | 다른 곳에 올린 이미지(이미지 호스팅 등). 관리자가 그 주소의 이미지를 바꾸면 그대로 바뀐다 | 켤 때·서버 목록을 다시 받을 때 다시 받고, 실패하면 마지막으로 받은 것을 쓴다. 한도 8MiB |
+
+- 주소 규칙은 §2.8과 같다(https 또는 상대 주소, `..` 금지). 링크 이미지는 해시가 없으므로 **꾸미기에만** 쓴다(명세 파일·게임 파일에는 쓸 수 없다).
+- 이미지는 꾸미기라서 받지 못해도 서버 목록은 그대로 쓴다(기본 그라데이션).
+- 링크 이미지를 받을 때 플레이어의 IP가 그 호스트에 전달된다. 관리자는 믿을 수 있는 호스트를 쓴다.
+- `size`와 `hashes`는 함께 쓰거나 함께 뺀다.
 
 ### 7.5 공지 (`notices.json`, `format: "dot.notices"`)
 관리자가 GitHub 저장소나 아무 웹 호스트에 **마크다운 또는 HTML 문서**로 공지를 쓰고, 목록 파일 하나로 묶는다. 런처는 메인 화면 아래에 최신순 카드로 보여 주고, 누르면 서버 배너 위에 본문을 덮어 보여 준다.
@@ -477,5 +501,6 @@ Modrinth API v2의 Version 객체는 `environment`(필수 문자열)를 가진�
 | 2026-11-28 | 초안 작성: 공통 규칙, 파일 항목, 적용 절차, 세 파일 형식, JSON 스키마·예시·검사기 |
 | 2026-11-28 | C-1 크로스 플레이 `servers[].bedrock`(§7.6), C-2 서버 프로그램 `software`(§5.4), C-3 비밀 파일 금지(§5.3·§5.5) |
 | 2026-11-28 | 공지 `notices.json`(§7.5)과 배포·서버의 `notices` 위치 추가 |
+| 2026-11-29 | C-7 꾸미기 이미지: `icon`·`banner`가 해시 없는 링크도 받음, 배경 슬라이드 `banners`·`slideSeconds` (§7.8) |
 | 2026-11-29 | C-6 네트워크 대상 `channels[].targets`(§7.7) — Publisher P0 |
 | 2026-11-28 | 보강: 파일 `meta`(§3.4), Bedrock 클라이언트 명세(§6.4), 서버 `banner`·채널 `serverManifest`·참조 미러 `sources`(§7.2·7.3), `branding`(§7.4), 호스팅 문서 [`HOSTING.md`](HOSTING.md) |

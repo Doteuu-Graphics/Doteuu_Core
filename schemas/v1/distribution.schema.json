@@ -70,7 +70,7 @@
             }
           },
           "icon": {
-            "$ref": "urn:doteuu:schema:v1:common#/$defs/reference"
+            "$ref": "urn:doteuu:schema:v1:common#/$defs/image"
           },
           "channels": {
             "type": "array",
@@ -142,7 +142,7 @@
             "$ref": "urn:doteuu:schema:v1:common#/$defs/id"
           },
           "banner": {
-            "$ref": "urn:doteuu:schema:v1:common#/$defs/reference"
+            "$ref": "urn:doteuu:schema:v1:common#/$defs/image"
           },
           "notices": {
             "type": "object",
@@ -194,6 +194,18 @@
                 }
               }
             }
+          },
+          "banners": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "urn:doteuu:schema:v1:common#/$defs/image"
+            }
+          },
+          "slideSeconds": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 600
           }
         }
       }

@@ -182,7 +182,9 @@ def check_distribution(doc: dict, errors: list[str]) -> None:
             errors.append(f"servers[{i}].channels: duplicate id")
         if "defaultChannel" in server and server["defaultChannel"] not in channels:
             errors.append(f"servers[{i}]: defaultChannel '{server['defaultChannel']}' is not a channel")
-        refs = [("icon", server.get("icon"))] + [(f"channels[{j}].manifest", c["manifest"]) for j, c in enumerate(server["channels"])]
+        refs = [("icon", server.get("icon")), ("banner", server.get("banner"))]
+        refs += [(f"banners[{j}]", b) for j, b in enumerate(server.get("banners", []))]
+        refs += [(f"channels[{j}].manifest", c["manifest"]) for j, c in enumerate(server["channels"])]
         for j, channel in enumerate(server["channels"]):
             if "serverManifest" in channel:
                 refs.append((f"channels[{j}].serverManifest", channel["serverManifest"]))
