@@ -53,6 +53,10 @@
             "type": "string",
             "maxLength": 300
           },
+          "image": {
+            "$ref": "urn:doteuu:schema:v1:common#/$defs/url",
+            "description": "Card thumbnail (C-8). Decoration only: not pinned by hash."
+          },
           "pinned": {
             "type": "boolean"
           }
