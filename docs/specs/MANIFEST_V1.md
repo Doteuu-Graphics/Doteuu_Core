@@ -263,6 +263,7 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 | `managedDirectories` | 경로 배열 | | §4.3 (보통 `mods`) |
 | `protectedPaths` | 패턴 배열 | | §5.1과 같은 뜻. 기본 보호 경로(§6.3)에 더한다 |
 | `serverList` | 배열 | | 인게임 멀티플레이 목록에 넣을 서버 (§6.5, C-4). Java만 |
+| `options` | 객체 | | `options.txt`에 합칠 게임 옵션 키 (§6.6, C-5). Java만 |
 
 ### 6.2 선택 설치 (`optionalGroups`)
 ```json
@@ -293,6 +294,19 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
   - `serverList`가 없으면 아무것도 바꾸지 않는다(빈 배열이면 런처가 넣었던 항목만 지운다).
 - `servers.dat`는 압축하지 않은 NBT(빅엔디언)다. 읽을 수 없는 파일이면 옆에 보관하고 새로 만든다.
 - 필드 추가라 `schemaVersion` 1을 유지한다. 모르는 런처는 무시한다.
+
+### 6.6 게임 옵션 (`options`, C-5)
+```json
+"options": {
+  "enforce": { "lang": "ko_kr" },
+  "initial": { "key_key.drop": "key.keyboard.g", "renderDistance": "12" }
+}
+```
+- `enforce`: 동기화할 때마다 그 값으로 맞춘다. `initial`: 플레이어의 `options.txt`에 그 키가 **없을 때만** 넣는다(처음 설치 때의 기본값).
+- 키는 `^[A-Za-z0-9_.-]{1,128}$`(콜론 금지 — `options.txt`는 첫 콜론에서 키와 값을 나눈다). 값은 줄바꿈·제어 문자 없는 1024자 이하 문자열을 **게임이 쓰는 그대로** 적는다(예: `resourcePacks`는 `["vanilla"]`). 두 묶음 합쳐 200개 이하, 같은 키가 두 묶음에 함께 있으면 거부.
+- 런처는 `options.txt`를 덮지 않는다: 명세에 없는 줄·순서는 그대로 두고, 있는 키는 그 줄의 값만 바꾸고, 없는 키는 끝에 붙인다. 파일이 없으면 이 키들만으로 만든다(나머지는 게임이 채운다).
+- `options.txt`를 파일 항목(`sync: initial`)으로도 줄 수 있지만 둘을 함께 쓰면 파일이 먼저 놓이고 그 위에 `options`를 합친다.
+- 필드 추가라 `schemaVersion` 1을 유지한다.
 
 ### 6.4 Bedrock 클라이언트 (`minecraft.edition: "bedrock"`)
 Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에 보낸다**(ECOSYSTEM §6). 클라이언트 명세는 그 밖에 플레이어 쪽에 깔 것을 정한다: 서버가 보내지 않는 리소스팩(예: 고해상도·PBR 팩)과 필요한 게임 버전.
@@ -524,6 +538,7 @@ Modrinth API v2의 Version 객체는 `environment`(필수 문자열)를 가진�
 | 2026-11-28 | C-1 크로스 플레이 `servers[].bedrock`(§7.6), C-2 서버 프로그램 `software`(§5.4), C-3 비밀 파일 금지(§5.3·§5.5) |
 | 2026-11-28 | 공지 `notices.json`(§7.5)과 배포·서버의 `notices` 위치 추가 |
 | 2026-11-29 | C-7 꾸미기 이미지: `icon`·`banner`가 해시 없는 링크도 받음, 배경 슬라이드 `banners`·`slideSeconds` (§7.8) |
+| 2026-11-30 | C-5 게임 옵션 `options`(§6.6) — 런처가 `options.txt`에 키 단위로 합침 (E-019) |
 | 2026-11-30 | C-4 인게임 서버 목록 `serverList`(§6.5) — 런처가 `servers.dat`에 합침 (E-018) |
 | 2026-11-30 | E-016 런처는 고른 배포의 호스트를 따로 묻지 않아도 됨(§2.8). E-017 꾸미기 이미지에 GIF·움직이는 WebP(§7.8), 변경 표시에 `meta` 사용(§3.4) |
 | 2026-11-29 | C-8 공지 썸네일 `items[].image` (§7.5) |

@@ -164,6 +164,14 @@ def check_client(doc: dict, errors: list[str]) -> None:
     addresses = [s["address"].lower() for s in doc.get("serverList", [])]
     if len(addresses) != len(set(addresses)):
         errors.append("serverList: duplicate address")
+    opts = doc.get("options", {})
+    both = set(opts.get("enforce", {})) & set(opts.get("initial", {}))
+    if both:
+        errors.append(f"options: {sorted(both)[0]} in both enforce and initial")
+    if len(opts.get("enforce", {})) + len(opts.get("initial", {})) > 200:
+        errors.append("options: more than 200 keys")
+    if opts and doc["minecraft"]["edition"] != "java":
+        errors.append("options: Java only")
     if doc.get("serverList") and doc["minecraft"]["edition"] != "java":
         errors.append("serverList: Java only")
     if doc["minecraft"]["edition"] == "bedrock":

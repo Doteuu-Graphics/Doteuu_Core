@@ -119,6 +119,7 @@ doteuu/                  ← 작업 공간 폴더 (저장소 아님)
 | E-011 | 2026-11-28 | C-1 크로스 플레이 서버 항목(`servers[].bedrock`: Bedrock 주소·지원 버전), C-2 서버 프로그램 `software`(vanilla·paper·purpur·velocity·fabric), C-3 비밀 파일(프록시 비밀값·Floodgate `key.pem`·인증서·`.env`)은 명세로 나르지 않고 엔진이 만들어 보관 (MANIFEST_V1 §5.3~§5.5·§7.6) |
 | E-017 | 2026-11-30 | 꾸미기 이미지(아이콘·배경)는 PNG·JPEG·WebP·GIF, WebP·GIF는 움직여도 된다. 동영상은 Publisher가 움직이는 WebP로 바꿔 넣고, Launcher는 WebP·GIF만 재생(보이지 않을 때·게임 중·움직임 줄이기 때 멈춤). 읽는 쪽은 지난 `meta`와 비교해 바뀐 것(추가·업데이트 v1 → v2·제거)을 보여 준다. 필드 추가 없음, `schemaVersion` 1 (MANIFEST_V1 §3.4·§7.8) |
 | E-016 | 2026-11-30 | 플레이어 런처는 고른 배포의 명세에 적힌 다운로드 호스트를 따로 묻지 않는다(배포를 고른 것이 확인). 모든 파일은 크기·해시로 확인. 서버 엔진은 지금처럼 처음 보는 호스트를 사람에게 확인 (MANIFEST_V1 §2.8) |
+| E-019 | 2026-11-30 | C-5 게임 옵션: `client-manifest`의 선택 필드 `options`(`enforce` 늘 맞춤, `initial` 없을 때만). 런처는 `options.txt`의 다른 줄을 지키며 키 단위로 합친다. 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §6.6) |
 | E-018 | 2026-11-30 | C-4 인게임 서버 목록: `client-manifest`의 선택 필드 `serverList`(이름·주소·리소스팩). 런처는 `servers.dat`를 덮지 않고 맨 앞에 합치며, 자기가 넣은 항목만 바꾸거나 지운다. 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §6.5) |
 | E-015 | 2026-11-29 | C-8 공지 썸네일: `notices.json` 항목의 선택 필드 `image`(주소, 해시 고정 없음). 런처는 오른쪽 목록 카드에 썸네일·제목을 보여 준다. 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §7.5) |
 | E-014 | 2026-11-29 | C-7 꾸미기 이미지(서버 아이콘·배경 슬라이드)는 배포 폴더의 해시 고정 참조나 해시 없는 링크(이미지 호스팅 등) 둘 다 쓸 수 있다. 링크는 꾸미기에만 (MANIFEST_V1 §7.8) |

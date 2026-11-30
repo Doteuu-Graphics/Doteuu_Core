@@ -113,5 +113,13 @@
       "address": "play.example.com",
       "resourcePack": "enabled"
     }
-  ]
+  ],
+  "options": {
+    "enforce": {
+      "lang": "ko_kr"
+    },
+    "initial": {
+      "renderDistance": "12"
+    }
+  }
 }
