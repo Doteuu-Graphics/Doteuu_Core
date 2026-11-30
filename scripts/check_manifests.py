@@ -161,6 +161,11 @@ def check_client(doc: dict, errors: list[str]) -> None:
     for i, entry in enumerate(doc.get("files", [])):
         if "group" in entry and entry["group"] not in groups:
             errors.append(f"files[{i}]: unknown group '{entry['group']}'")
+    addresses = [s["address"].lower() for s in doc.get("serverList", [])]
+    if len(addresses) != len(set(addresses)):
+        errors.append("serverList: duplicate address")
+    if doc.get("serverList") and doc["minecraft"]["edition"] != "java":
+        errors.append("serverList: Java only")
     if doc["minecraft"]["edition"] == "bedrock":
         # MANIFEST_V1 6.4: Bedrock client files go under resource_packs/ only.
         for path in paths:

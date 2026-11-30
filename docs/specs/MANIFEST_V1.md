@@ -262,6 +262,7 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 | `optionalGroups` | 배열 | | 선택 설치 묶음 (§6.2) |
 | `managedDirectories` | 경로 배열 | | §4.3 (보통 `mods`) |
 | `protectedPaths` | 패턴 배열 | | §5.1과 같은 뜻. 기본 보호 경로(§6.3)에 더한다 |
+| `serverList` | 배열 | | 인게임 멀티플레이 목록에 넣을 서버 (§6.5, C-4). Java만 |
 
 ### 6.2 선택 설치 (`optionalGroups`)
 ```json
@@ -277,6 +278,21 @@ ECOSYSTEM §5의 나머지 두 정책은 다른 장치로 표현한다.
 `saves`, `screenshots`, `logs`, `crash-reports`, `servers.dat`. 명세가 이 경로에 파일을 두면 거부한다.
 
 `resourcepacks`·`shaderpacks`에는 명세 파일을 둘 수 있다. 플레이어가 직접 넣은 파일은 그 폴더가 `managedDirectories`에 없는 한 건드리지 않는다(§4.3).
+
+### 6.5 인게임 서버 목록 (`serverList`, C-4)
+```json
+"serverList": [
+  { "name": "도트 네트워크", "address": "play.example.com", "resourcePack": "enabled" }
+]
+```
+- 항목: `name`(1~64자, 필수), `address`(필수, `host` 또는 `host:port`. 공백·제어 문자 없음, 255자 이하), `resourcePack`(선택: `enabled` 서버 리소스팩 받기, `disabled` 받지 않기, 없거나 `prompt`면 게임이 물어봄). 최대 16개, 같은 `address`는 한 번만.
+- 런처는 `servers.dat`(§6.3 보호 경로)를 **파일로 덮지 않고 합친다**:
+  - 명세 항목은 목록 **맨 앞**에 명세 순서대로 둔다. 플레이어가 직접 넣은 항목은 순서·내용 그대로 남긴다.
+  - 같은 `address`의 항목이 이미 있으면 새로 넣지 않고 그 항목의 이름·리소스팩 설정만 맞춘다(아이콘 등 다른 값은 지킨다).
+  - 지난번에 런처가 넣었는데 이번 명세에 없는 항목은 지운다. 그래서 런처는 자기가 넣은 주소를 따로 기록한다.
+  - `serverList`가 없으면 아무것도 바꾸지 않는다(빈 배열이면 런처가 넣었던 항목만 지운다).
+- `servers.dat`는 압축하지 않은 NBT(빅엔디언)다. 읽을 수 없는 파일이면 옆에 보관하고 새로 만든다.
+- 필드 추가라 `schemaVersion` 1을 유지한다. 모르는 런처는 무시한다.
 
 ### 6.4 Bedrock 클라이언트 (`minecraft.edition: "bedrock"`)
 Bedrock 서버의 **행동·리소스 팩은 BDS가 접속한 클라이언트에 보낸다**(ECOSYSTEM §6). 클라이언트 명세는 그 밖에 플레이어 쪽에 깔 것을 정한다: 서버가 보내지 않는 리소스팩(예: 고해상도·PBR 팩)과 필요한 게임 버전.
@@ -508,6 +524,7 @@ Modrinth API v2의 Version 객체는 `environment`(필수 문자열)를 가진�
 | 2026-11-28 | C-1 크로스 플레이 `servers[].bedrock`(§7.6), C-2 서버 프로그램 `software`(§5.4), C-3 비밀 파일 금지(§5.3·§5.5) |
 | 2026-11-28 | 공지 `notices.json`(§7.5)과 배포·서버의 `notices` 위치 추가 |
 | 2026-11-29 | C-7 꾸미기 이미지: `icon`·`banner`가 해시 없는 링크도 받음, 배경 슬라이드 `banners`·`slideSeconds` (§7.8) |
+| 2026-11-30 | C-4 인게임 서버 목록 `serverList`(§6.5) — 런처가 `servers.dat`에 합침 (E-018) |
 | 2026-11-30 | E-016 런처는 고른 배포의 호스트를 따로 묻지 않아도 됨(§2.8). E-017 꾸미기 이미지에 GIF·움직이는 WebP(§7.8), 변경 표시에 `meta` 사용(§3.4) |
 | 2026-11-29 | C-8 공지 썸네일 `items[].image` (§7.5) |
 | 2026-11-29 | C-6 네트워크 대상 `channels[].targets`(§7.7) — Publisher P0 |

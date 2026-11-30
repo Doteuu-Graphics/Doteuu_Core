@@ -106,5 +106,12 @@
         "versionId": "example"
       }
     }
+  ],
+  "serverList": [
+    {
+      "name": "도트 네트워크",
+      "address": "play.example.com",
+      "resourcePack": "enabled"
+    }
   ]
 }
