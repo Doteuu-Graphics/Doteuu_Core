@@ -1,6 +1,6 @@
 # Dot 생태계 — 원칙과 연동 계약
 
-> 문서 종류: 생태계 기준 문서 · 최종 수정: 2026-11-28 · 이 문서가 세 제품 사이의 **단일 기준**이다.
+> 문서 종류: 생태계 기준 문서 · 최종 수정: 2026-12-01 (§4·§6·§8 현재 상태) · 이 문서가 세 제품 사이의 **단일 기준**이다.
 > 출처: 사용자와 ChatGPT의 기획 대화(2026-11-28)와 도트 서버 엔진의 실제 구현을 합쳐 정리했다. 대화 속 외부 사실(Mojang 허용 목록 사례, 라이선스 해석 등)은 아직 검증하지 않았다.
 
 ## 1. 브랜드
@@ -39,11 +39,11 @@
 
 ## 4. 연동 단계 (Publisher ↔ Server Engine)
 
-| 단계 | 방식 | 필요한 것 |
-| --- | --- | --- |
-| 1. 가져오기 | 엔진이 `server-manifest.json`(파일 또는 URL)을 읽어 서버에 적용 | 파일 계약만 |
-| 2. 같은 PC 연동 | Publisher가 엔진의 로컬 API로 인스턴스 목록을 보고 배포 대상 선택 | 엔진의 연동 토큰(권한 제한) |
-| 3. 원격 배포 | Publisher가 배포를 요청하면 **엔진이** 백업 → 정지 → 교체 → 시작 → 정상 확인 | 엔진 M4(원격 인증)·M5(토큰 권한) |
+| 단계 | 방식 | 필요한 것 | 상태 (2026-12-01) |
+| --- | --- | --- | --- |
+| 1. 가져오기 | 엔진이 `server-manifest.json`(파일 또는 URL)을 읽어 서버에 적용 | 파일 계약만 | ✅ 엔진 M7-1 (자바 서버, `distribution.json`의 서버·네트워크 대상에 연결 → 미리 보기 → 적용) |
+| 2. 같은 PC 연동 | Publisher가 엔진의 로컬 API로 인스턴스 목록을 보고 배포 대상 선택 | 엔진의 연동 토큰(권한 제한) | ⬜ |
+| 3. 원격 배포 | Publisher가 배포를 요청하면 **엔진이** 백업 → 정지 → 교체 → 시작 → 정상 확인 | 엔진 M4(원격 인증)·M5(토큰 권한) | ⬜ |
 
 배포 실패 시 클라이언트 새 버전 활성화를 보류하고 서버는 엔진의 백업으로 되돌린다.
 
@@ -66,9 +66,9 @@
 
 ## 6. 에디션별 현실
 
-- **Bedrock**: 도트 서버 엔진이 지금 지원하는 에디션이다. BDS는 서버의 리소스·행동 팩을 **접속한 클라이언트에 자동으로 내려보내므로**, Bedrock은 Publisher → Server Engine 연동만으로 배포가 끝난다(런처 불필요). 공식 데스크톱 Bedrock은 Windows 전용이라 런처가 직접 실행·관리하기 어렵다.
-- **Java**: 모드·모드팩 배포의 주 무대다. Launcher는 Java부터 시작한다. Publisher의 서버용 모드 → 엔진 연동은 엔진의 Java 지원(엔진 M6) 이후 가능하다.
-- **Launcher 인증**: Microsoft 계정 로그인(OAuth + PKCE, Client Secret 없음) → Xbox Live → XSTS → Minecraft Services. Minecraft API는 **Mojang의 앱 ID 승인(허용 목록)**이 필요하다(대화 정보, 직접 확인 필요). 공식 빌드의 Client ID는 저장소에 넣지 않고 빌드 시 주입(`.env` → `build.rs`)해 포크가 무심코 재사용하지 않게 한다.
+- **Bedrock**: 도트 서버 엔진이 처음부터 지원한 에디션이다. BDS는 서버의 리소스·행동 팩을 **접속한 클라이언트에 자동으로 내려보내므로**, Bedrock은 Publisher → Server Engine 연동만으로 배포가 끝난다(런처 불필요). 공식 데스크톱 Bedrock은 Windows 전용이라 런처가 직접 실행·관리하기 어렵다.
+- **Java**: 모드·모드팩 배포의 주 무대다. Launcher는 Java부터 시작한다. 도트 서버 엔진은 자바 바닐라·Paper·Velocity와 네트워크(프록시 + 백엔드, Geyser·Floodgate)를 지원하고(엔진 M6), Publisher가 게시한 서버 명세를 적용한다(엔진 M7-1).
+- **Launcher 인증**: Microsoft 계정 로그인(OAuth + PKCE, Client Secret 없음) → Xbox Live → XSTS → Minecraft Services. Minecraft API는 **Mojang의 앱 ID 승인(허용 목록)**이 필요하다(승인 전에는 마지막 단계에서 403이 나는 것을 2026-11-28 실제로 확인). 공식 빌드의 Client ID는 저장소에 넣지 않고 빌드 시 주입(`.env` → `build.rs`)해 포크가 무심코 재사용하지 않게 한다.
 
 ## 7. 공통 부품 후보 (Core로 옮길 것)
 
@@ -84,7 +84,7 @@
 
 ## 8. 라이선스·출처 표기 (공개 전 결정)
 
-- 저장소는 모두 비공개로 시작했다. 공개 전에 라이선스를 정한다. 대화의 추천: 앱 3종은 GPL-3.0 + 7(b) 원작자 표기 조항, Core·명세는 MIT/Apache-2.0 이중. 확정 전 전문가 검토 권장.
+- 저장소는 비공개로 시작해 **2026-11-30 공개**했다. 라이선스: 앱 3종(서버 엔진·런처·퍼블리셔)은 **GPL-3.0-only + 7조 추가 조항(`NOTICE`)**, Core(명세·스키마·공통 코드)는 **MIT**. 개발 문서는 공개 저장소에 넣지 않는다.
 - Helios Launcher·Nebula(Daniel D. Scalzi)는 코드를 쓰지 않고 설계에서 영감만 받으므로 "Inspired by"로 표기한다.
 - 소스 공개와 브랜드 사용은 분리한다(`TRADEMARK.md`). "Not an official Minecraft product. Not affiliated with Mojang or Microsoft."
 
