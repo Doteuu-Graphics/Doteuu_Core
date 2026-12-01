@@ -70,10 +70,11 @@
 - **Java**: 모드·모드팩 배포의 주 무대다. Launcher는 Java부터 시작한다. 도트 서버 엔진은 자바 바닐라·Paper·Velocity와 네트워크(프록시 + 백엔드, Geyser·Floodgate)를 지원하고(엔진 M6), Publisher가 게시한 서버 명세를 적용한다(엔진 M7-1).
 - **Launcher 인증**: Microsoft 계정 로그인(OAuth + PKCE, Client Secret 없음) → Xbox Live → XSTS → Minecraft Services. Minecraft API는 **Mojang의 앱 ID 승인(허용 목록)**이 필요하다(승인 전에는 마지막 단계에서 403이 나는 것을 2026-11-28 실제로 확인). 공식 빌드의 Client ID는 저장소에 넣지 않고 빌드 시 주입(`.env` → `build.rs`)해 포크가 무심코 재사용하지 않게 한다.
 
-## 7. 공통 부품 후보 (Core로 옮길 것)
+## 7. 공통 부품 (Core 크레이트)과 후보
 
-| 후보 크레이트 | 지금 있는 곳 | 쓰는 제품 |
+| 크레이트 | 지금 있는 곳 | 쓰는 제품 |
 | --- | --- | --- |
+| ✅ `dot-update` (자체 업데이트: GitHub 릴리스 읽기·판 비교·받을 파일·SHA-256 확인·설치 도우미, E-020) | Core `crates/dot-update` (2026-12-01) | 엔진, Publisher, Launcher |
 | `dot-manifest` (명세 타입·검증·스키마) | 없음 | 전부 |
 | `dot-storage` (Google Drive 등 저장소 추상화) | 서버 엔진 `cloud/google.rs` (`drive.file`, 재개 가능 업로드) | 엔진, Publisher |
 | `dot-crypto` (SHA-256, `DSEENC1` 암호화, 명세 서명) | 서버 엔진 `crypto.rs`, `backup.rs` | 엔진, Publisher, Launcher |
@@ -119,6 +120,7 @@ doteuu/                  ← 작업 공간 폴더 (저장소 아님)
 | E-011 | 2026-11-28 | C-1 크로스 플레이 서버 항목(`servers[].bedrock`: Bedrock 주소·지원 버전), C-2 서버 프로그램 `software`(vanilla·paper·purpur·velocity·fabric), C-3 비밀 파일(프록시 비밀값·Floodgate `key.pem`·인증서·`.env`)은 명세로 나르지 않고 엔진이 만들어 보관 (MANIFEST_V1 §5.3~§5.5·§7.6) |
 | E-017 | 2026-11-30 | 꾸미기 이미지(아이콘·배경)는 PNG·JPEG·WebP·GIF, WebP·GIF는 움직여도 된다. 동영상은 Publisher가 움직이는 WebP로 바꿔 넣고, Launcher는 WebP·GIF만 재생(보이지 않을 때·게임 중·움직임 줄이기 때 멈춤). 읽는 쪽은 지난 `meta`와 비교해 바뀐 것(추가·업데이트 v1 → v2·제거)을 보여 준다. 필드 추가 없음, `schemaVersion` 1 (MANIFEST_V1 §3.4·§7.8) |
 | E-016 | 2026-11-30 | 플레이어 런처는 고른 배포의 명세에 적힌 다운로드 호스트를 따로 묻지 않는다(배포를 고른 것이 확인). 모든 파일은 크기·해시로 확인. 서버 엔진은 지금처럼 처음 보는 호스트를 사람에게 확인 (MANIFEST_V1 §2.8) |
+| E-020 | 2026-12-01 | 세 프로그램의 자체 업데이트는 **빌드 때 정한 GitHub 저장소의 릴리스**를 본다(`DSE_`/`DP_`/`DL_UPDATE_REPO`, 비우면 Cargo.toml의 `repository`; 워크플로는 `github.repository`를 넣어 포크는 자기 릴리스를 본다). 비공개 저장소는 읽기 전용 토큰(빌드에 넣거나 사용자가 넣음, OS 보호 저장소). 릴리스 파일 이름 `*_x64-setup.exe`·`*_x64_portable.zip`, 해시는 GitHub `digest` 또는 `SHA256SUMS.txt` — 없으면 설치하지 않는다. 설치는 앱이 끝나기를 기다린 도우미가 조용한 설치 또는 포터블 덮어쓰기(`data` 폴더 유지) 뒤 다시 띄운다. 공통 코드는 Core `dot-update` |
 | E-019 | 2026-11-30 | C-5 게임 옵션: `client-manifest`의 선택 필드 `options`(`enforce` 늘 맞춤, `initial` 없을 때만). 런처는 `options.txt`의 다른 줄을 지키며 키 단위로 합친다. 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §6.6) |
 | E-018 | 2026-11-30 | C-4 인게임 서버 목록: `client-manifest`의 선택 필드 `serverList`(이름·주소·리소스팩). 런처는 `servers.dat`를 덮지 않고 맨 앞에 합치며, 자기가 넣은 항목만 바꾸거나 지운다. 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §6.5) |
 | E-015 | 2026-11-29 | C-8 공지 썸네일: `notices.json` 항목의 선택 필드 `image`(주소, 해시 고정 없음). 런처는 오른쪽 목록 카드에 썸네일·제목을 보여 준다. 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §7.5) |

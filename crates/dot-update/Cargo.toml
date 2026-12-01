@@ -1,0 +1,19 @@
+[package]
+name = "dot-update"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+repository = "https://github.com/Doteuu-Graphics/Doteuu_Core"
+description = "Self-update for the Dot programs: GitHub releases (public or private), version compare, package choice, checksum and the installer hand-off"
+publish = false
+
+# Deliberately small: no HTTP client (each program already has one: reqwest or ureq).
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# SHA-256 of the downloaded package (GitHub asset `digest` or a SHA256SUMS.txt asset)
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3"
