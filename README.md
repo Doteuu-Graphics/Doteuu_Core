@@ -112,6 +112,7 @@ flowchart LR
 | 크레이트 | 하는 일 |
 | --- | --- |
 | [`crates/dot-update`](crates/dot-update) | 세 프로그램의 자체 업데이트: GitHub 릴리스(공개·비공개 저장소) 읽기, 판 비교, 설치 방식(설치 파일·포터블)에 맞는 파일 고르기, SHA-256 확인, 앱이 끝난 뒤 설치하고 다시 띄우는 도우미. HTTP 클라이언트는 넣지 않았어요(각 제품이 이미 가진 것을 써요) |
+| [`crates/dot-manifest`](crates/dot-manifest) | 명세 규칙: 경로(§2.4)와 경로 패턴(§2.5), 서버 명세가 쓸 수 없는 경로(§5.3), 비밀 파일 이름(§5.5), 런처가 지키는 경로(§6.3), 묶음 파일 검사(§3.2). 퍼블리셔가 통과시킨 명세를 엔진·런처도 받아들이도록 세 프로그램이 같은 코드로 검사해요 |
 | [`crates/dot-loader`](crates/dot-loader) | 모드 로더(Fabric·NeoForge·Forge) 판: 게임 버전에 맞는 판 목록, 아무도 정하지 않았을 때 고를 판, 공식 설치 파일 주소. 퍼블리셔가 새 프로젝트에 채우는 판과 엔진·런처가 설치하는 판이 같은 규칙을 따라요. 이것도 HTTP 클라이언트는 없어요 |
 
 제품은 이 저장소의 태그로 의존해요: `dot-update = { git = "https://github.com/Doteuu-Graphics/Doteuu_Core", tag = "v0.2.0" }`

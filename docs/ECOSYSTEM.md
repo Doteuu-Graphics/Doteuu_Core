@@ -76,7 +76,7 @@
 | --- | --- | --- |
 | ✅ `dot-update` (자체 업데이트: GitHub 릴리스 읽기·판 비교·받을 파일·SHA-256 확인·설치 도우미, E-020) | Core `crates/dot-update` (2026-12-01) | 엔진, Publisher, Launcher |
 | ✅ `dot-loader` (모드 로더 판: Fabric meta, NeoForge 게임↔판 매핑, Forge promotions, 권하는 판 고르기, 공식 설치 파일 주소, E-021) | Core `crates/dot-loader` (2026-12-07) | 엔진, Publisher, Launcher |
-| `dot-manifest` (명세 타입·검증·스키마) | 없음 | 전부 |
+| ✅ `dot-manifest` (명세 규칙: 경로 §2.4·패턴 §2.5·서버 예약 경로 §5.3·비밀 파일 이름 §5.5·클라이언트 보호 경로 §6.3·묶음 파일 §3.2, E-022) | Core `crates/dot-manifest` (2026-12-07). 문서를 읽는 코드(필드·해시·받을 곳)는 각 제품에 그대로 둔다 | 엔진, Publisher, Launcher |
 | `dot-storage` (Google Drive 등 저장소 추상화) | 서버 엔진 `cloud/google.rs` (`drive.file`, 재개 가능 업로드) | 엔진, Publisher |
 | `dot-crypto` (SHA-256, `DSEENC1` 암호화, 명세 서명) | 서버 엔진 `crypto.rs`, `backup.rs` | 엔진, Publisher, Launcher |
 | `dot-minecraft` (공식 버전 조회·다운로드) | 서버 엔진 `provision/bedrock.rs` | 엔진, Launcher |
@@ -123,6 +123,7 @@ doteuu/                  ← 작업 공간 폴더 (저장소 아님)
 | E-016 | 2026-11-30 | 플레이어 런처는 고른 배포의 명세에 적힌 다운로드 호스트를 따로 묻지 않는다(배포를 고른 것이 확인). 모든 파일은 크기·해시로 확인. 서버 엔진은 지금처럼 처음 보는 호스트를 사람에게 확인 (MANIFEST_V1 §2.8) |
 | E-020 | 2026-12-01 | 세 프로그램의 자체 업데이트는 **빌드 때 정한 GitHub 저장소의 릴리스**를 본다(`DSE_`/`DP_`/`DL_UPDATE_REPO`, 비우면 Cargo.toml의 `repository`; 워크플로는 `github.repository`를 넣어 포크는 자기 릴리스를 본다). 비공개 저장소는 읽기 전용 토큰(빌드에 넣거나 사용자가 넣음, OS 보호 저장소). 릴리스 파일 이름 `*_x64-setup.exe`·`*_x64_portable.zip`, 해시는 GitHub `digest` 또는 `SHA256SUMS.txt` — 없으면 설치하지 않는다. 설치는 앱이 끝나기를 기다린 도우미가 조용한 설치 또는 포터블 덮어쓰기(`data` 폴더 유지) 뒤 다시 띄운다. 공통 코드는 Core `dot-update` |
 | E-021 | 2026-12-07 | 모드 로더 판을 고르는 규칙은 Core `dot-loader` 하나다: Fabric은 meta가 `stable`로 표시한 판(베타 제외), NeoForge는 게임 버전에 맞는 가장 새 정식판(정식판이 없을 때만 가장 새 베타, 알파·스냅숏 제외), Forge는 `promotions_slim.json`의 recommended → latest이고 Minecraft 1.17부터. 판 문자열은 1~64자의 영숫자와 `.-_+`만. 퍼블리셔가 새 프로젝트에 채우는 판과 엔진·런처가 설치하는 판이 같다 |
+| E-022 | 2026-12-07 | 명세 규칙 중 세 제품이 똑같이 검사하는 것(경로·패턴·예약 경로·비밀 파일 이름·보호 경로·묶음 파일)은 Core `dot-manifest` 하나로 검사한다. 서버 명세의 예약 경로는 엔진이 실제로 거부하는 전체(§5.3 + 엔진 자신의 `dse-*`·`cache`·`.fabric`·`plugins/.paper-remapped`·모드 로더 시작 파일)이고, 퍼블리셔도 같은 목록으로 막는다. 문서 자체를 읽는 코드는 제품마다 쓰는 필드가 달라 각 제품에 둔다 |
 | E-019 | 2026-11-30 | C-5 게임 옵션: `client-manifest`의 선택 필드 `options`(`enforce` 늘 맞춤, `initial` 없을 때만). 런처는 `options.txt`의 다른 줄을 지키며 키 단위로 합친다. 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §6.6) |
 | E-018 | 2026-11-30 | C-4 인게임 서버 목록: `client-manifest`의 선택 필드 `serverList`(이름·주소·리소스팩). 런처는 `servers.dat`를 덮지 않고 맨 앞에 합치며, 자기가 넣은 항목만 바꾸거나 지운다. 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §6.5) |
 | E-015 | 2026-11-29 | C-8 공지 썸네일: `notices.json` 항목의 선택 필드 `image`(주소, 해시 고정 없음). 런처는 오른쪽 목록 카드에 썸네일·제목을 보여 준다. 필드 추가라 `schemaVersion` 1 유지 (MANIFEST_V1 §7.5) |
