@@ -88,7 +88,7 @@
 
 - 저장소는 비공개로 시작해 **2026-11-30 공개**했다. 라이선스: 앱 3종(서버 엔진·런처·퍼블리셔)은 **GPL-3.0-only + 7조 추가 조항(`NOTICE`)**, Core(명세·스키마·공통 코드)는 **MIT**. 개발 문서는 공개 저장소에 넣지 않는다.
 - Helios Launcher·Nebula(Daniel D. Scalzi)는 코드를 쓰지 않고 설계에서 영감만 받으므로 "Inspired by"로 표기한다.
-- 소스 공개와 브랜드 사용은 분리한다(`TRADEMARK.md`). "Not an official Minecraft product. Not affiliated with Mojang or Microsoft."
+- 소스 공개와 브랜드 사용은 분리한다(앱 3종 `NOTICE`의 "Names and trademarks" — 7조 e항: dot.·Doteuu 이름·로고 사용 권리는 주지 않는다). "Not an official Minecraft product. Not affiliated with Mojang or Microsoft."
 
 ## 9. 작업 공간
 
